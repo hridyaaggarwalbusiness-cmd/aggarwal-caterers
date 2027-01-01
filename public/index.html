@@ -2,26 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script>
-      if (location.pathname === '/' && !location.hash) {
-        const feast = document.createElement('link');
-        feast.rel = 'preload';
-        feast.as = 'image';
-        feast.href = '/art/royal-table.webp';
-        feast.imageSrcset = '/art/royal-table-sm.webp 1140w, /art/royal-table.webp 1672w';
-        feast.imageSizes = '100vw';
-        document.head.append(feast);
-        try {
-          if (!sessionStorage.getItem('ac-palace-v2') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const doors = document.createElement('link');
-            doors.rel = 'preload';
-            doors.as = 'image';
-            doors.href = '/art/doors.webp';
-            document.head.append(doors);
-          }
-        } catch {}
-      }
-    </script>
+    <link rel="preload" as="image" href="/art/doors.webp" media="(prefers-reduced-motion: no-preference)" />
+    <link rel="preload" as="image" href="/art/royal-table.webp" imagesrcset="/art/royal-table-sm.webp 1140w, /art/royal-table.webp 1672w" imagesizes="100vw" />
     <link rel="icon" href="%PUBLIC_URL%/crest.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#310810" />

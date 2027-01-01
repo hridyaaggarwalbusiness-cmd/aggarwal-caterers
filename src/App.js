@@ -34,7 +34,6 @@ import './Lake.css';
 import './Film.css';
 import './Atelier.css';
 import './Interiors.css';
-import './Signature.css';
 
 const AdminApp = lazy(() => import('./AdminApp'));
 const paths = [...links, ...destinations];
@@ -44,17 +43,8 @@ function useCollection(subscribe) {
   useEffect(() => subscribe(setData, () => {}), [subscribe]);
   return data;
 }
-function firstVisit() {
-  try {
-    return (
-      route() === '/' &&
-      !reduced() &&
-      !window.location.hash &&
-      !sessionStorage.getItem('ac-palace-v2')
-    );
-  } catch {
-    return false;
-  }
+function shouldReveal() {
+  return route() === '/' && !reduced() && !window.location.hash;
 }
 function PublicSite() {
   const [settings, setSettings] = useState(defaultSiteSettings);
@@ -64,7 +54,7 @@ function PublicSite() {
     faqs = useCollection(subscribeToFaqs);
   const booking = useBooking(menus);
   const [page, setPage] = useState(route);
-  const [intro, setIntro] = useState(firstVisit);
+  const [intro, setIntro] = useState(shouldReveal);
   const skip = useCallback(() => setIntro(false), []);
   const phone = 'tel:' + settings.businessPhone.replace(/[^\d+]/g, '');
   const wa = 'https://wa.me/' + settings.businessPhone.replace(/\D/g, '');
@@ -128,7 +118,7 @@ function PublicSite() {
   }
   const menu = <Menus {...props} />,
     plan = <Invitation {...props} />,
-    portfolio = <Gallery booking={booking} images={gallery} standalone={page === '/gallery'} />;
+    portfolio = <Gallery images={gallery} standalone={page === '/gallery'} />;
   const feedback = (
     <ReviewSystem
       reviews={reviews}
@@ -168,21 +158,6 @@ function PublicSite() {
     '/': (
       <>
         <Journey {...props} />
-        <nav className="chapterBar" aria-label="Explore the celebration">
-          {[
-            ['services', 'Occasions'],
-            ['tasting', 'Tasting room'],
-            ['menus', 'Menu book'],
-            ['ceremonies', 'Weddings'],
-            ['gallery', 'Gallery'],
-            ['inquiry', 'Enquire'],
-          ].map(([id, title], i) => (
-            <a key={id} href={'#' + id}>
-              <span>0{i + 1}</span>
-              {title}
-            </a>
-          ))}
-        </nav>
         <Occasions {...props} />
         <Tasting {...props} />
         {menu}
@@ -273,7 +248,7 @@ function PublicSite() {
       onClick={navigate}
     >
       {intro && <Arrival skip={skip} />}
-      <Header {...{ settings, phone, page, booking, wa }} />
+      <Header {...{ settings, phone, page }} />
       <main key={page}>{pages[page] || pages['/']}</main>
       <DishDialog booking={booking} />
       {!home && page !== '/contact' && page !== '/plan' && <Closing />}

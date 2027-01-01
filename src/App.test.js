@@ -3,7 +3,6 @@ import App from './App';
 import {
   createCateringInquiry,
   subscribeToMenus,
-  subscribeToGallery,
   subscribeToTestimonials,
   submitPublicReview,
 } from './firebase';
@@ -324,63 +323,4 @@ test('the album opens in grid view and filters the illustrated collection after 
   expect(screen.queryByLabelText('Next study')).toBeNull();
   expect(screen.getByAltText('The feast')).toBeVisible();
   expect(screen.queryByAltText('Wedding flowers')).toBeNull();
-});
-
-test('a tasting shortlist stays editable, carries through to the enquiry and is not a counter request', () => {
-  render(<App />);
-  click('Save Saffron rice');
-  click('Next tasting');
-  click('Save Dahi papdi chaat');
-  click('Saved dishes, 2');
-  const card = within(screen.getByRole('dialog', { name: 'Saved dishes' }));
-  expect(decodeURIComponent(card.getByRole('link', { name: 'Chat on WhatsApp' }).href)).toContain(
-    'Dahi papdi chaat',
-  );
-  click('Discard Saffron rice');
-  fireEvent.click(card.getByText('Plan with these dishes'));
-  expect(screen.queryByText(/Live counters/)).toBeNull();
-  click('Continue');
-  click('Continue');
-  expect(screen.getByText('Ask about Dahi papdi chaat')).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.queryByText('Ask about Saffron rice')).toBeNull();
-  click('Edit Occasion');
-  expect(screen.getByLabelText('Event type')).toBeVisible();
-});
-
-test('a gallery look is carried into the event planner', () => {
-  window.history.replaceState(null, '', '/gallery');
-  render(<App />);
-  fireEvent.click(screen.getByAltText('Wedding flowers'));
-  click('Use this look');
-  fireEvent.click(screen.getByText(/Continue planning/));
-  click('Continue');
-  expect(screen.getByRole('button', { name: 'Royal Indian' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-});
-
-test('a suggested wedding pairing can be saved together', () => {
-  window.history.replaceState(null, '', '/weddings');
-  render(<App />);
-  click('Mehendi');
-  click('+ Save pairing');
-  click('Saved dishes, 2');
-  const card = screen.getByRole('dialog', { name: 'Saved dishes' });
-  expect(card).toHaveTextContent('Saffron rice');
-  expect(card).toHaveTextContent('Paneer');
-});
-
-test('a late gallery update keeps the selected image open', () => {
-  window.history.replaceState(null, '', '/gallery');
-  let publish;
-  subscribeToGallery.mockImplementationOnce((cb) => {
-    publish = cb;
-  });
-  render(<App />);
-  fireEvent.click(screen.getByAltText('Wedding flowers'));
-  act(() => publish([{ url: '/photo.webp', title: 'New event' }]));
-  expect(
-    within(screen.getByRole('dialog', { name: 'Gallery' })).getByAltText('Wedding flowers'),
-  ).toBeVisible();
 });

@@ -1,4 +1,3 @@
-import { SaveDish, dishArt } from './Shortlist';
 import { choices, displays } from './Journey';
 import { Viewport } from './Viewport';
 import { useRef, useState } from 'react';
@@ -326,10 +325,7 @@ function Explore({ menus, booking, mode }) {
                 <span>+</span>
               </summary>
               <p>{row[1]}</p>
-              <div className="courseActions">
-                <SaveDish booking={booking} name={row[0]} />
-                {action(row)}
-              </div>
+              {action(row)}
             </details>
           ))}
         </div>
@@ -386,10 +382,7 @@ function Explore({ menus, booking, mode }) {
               </small>
               <h3>{item[0]}</h3>
               <p>{item[1]}</p>
-              <div className="courseActions">
-                <SaveDish booking={booking} name={item[0]} />
-                {action(item)}
-              </div>
+              {action(item)}
             </div>
             {!live && (
               <div className="contactSheet">
@@ -411,3 +404,8 @@ function Explore({ menus, booking, mode }) {
     </div>
   );
 }
+
+const dishArt = (id) =>
+  '/art/' +
+  (id == null ? 'story3' : id >= 6 ? 'food' + id : 'course' + [2, 0, 3, 5, 1, 4][id]) +
+  '.webp';

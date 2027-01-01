@@ -73,12 +73,3 @@ export const defaultSiteSettings = {
 export function getDishItems(menuItems) {
   return (menuItems || []).filter((e) => e.type !== 'section');
 }
-
-export const moods = [
-  ['Royal Indian', 'occasion0', '#ffcf7c'],
-  ['Contemporary luxury', 'mood3', '#edd6b1'],
-  ['Traditional elegance', 'mood1', '#86e1ac'],
-  ['Minimal sophistication', 'occasion1', '#d9ecff'],
-  ['Modern illuminated', 'mood2', '#b9acdf'],
-  ['Floral celebration', 'mood0', '#ffb7b0'],
-];
