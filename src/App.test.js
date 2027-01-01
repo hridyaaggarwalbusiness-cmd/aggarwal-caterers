@@ -294,8 +294,33 @@ test('the opening table reveals each dish and returns to the home title', () => 
   render(<App />);
   for (const name of ['Paneer', 'Gulab jamun', 'Saffron rice']) {
     click('Explore ' + name);
-    expect(within(document.getElementById('home')).getByRole('heading', { level: 2, name })).toBeInTheDocument();
+    expect(
+      within(document.getElementById('home')).getByRole('heading', { level: 2, name }),
+    ).toBeInTheDocument();
     click('Back to feast');
     expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
   }
+});
+
+test('selecting a private gathering carries the event into the visual planner', () => {
+  window.history.replaceState(null, '', '/private');
+  render(<App />);
+  click('A birthday');
+  fireEvent.click(screen.getByRole('link', { name: 'Plan this event' }));
+  expect(screen.getByRole('button', { name: 'Birthday' })).toHaveAttribute('aria-pressed', 'true');
+  click('Engagement');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Engagement');
+  expect(createCateringInquiry).not.toHaveBeenCalled();
+});
+
+test('the album opens in grid view and filters the illustrated collection after a tour', () => {
+  window.history.replaceState(null, '', '/gallery');
+  render(<App />);
+  expect(screen.queryByLabelText('Next study')).toBeNull();
+  click('Take a 3D tour');
+  click('Next study');
+  click('Food');
+  expect(screen.queryByLabelText('Next study')).toBeNull();
+  expect(screen.getByAltText('The feast')).toBeVisible();
+  expect(screen.queryByAltText('Wedding flowers')).toBeNull();
 });

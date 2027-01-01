@@ -232,11 +232,14 @@ export function Journey({ settings, menus, standalone = false }) {
   const shown = chapter === 0 ? focus : chapter === 7 ? dish : -1;
   const active = chapter === 7 ? current : chapter === 0 ? displays[focus] : null;
   const ring = chapter === 7;
+  const journal = chapter > 0 && !ring;
   return (
     <section
       ref={standalone ? rail : root}
       id={standalone ? 'counters' : 'home'}
-      className={'tour' + (manual ? ' still-tour' : '') + ' frame-' + chapter}
+      className={
+        'tour' + (manual ? ' still-tour' : '') + ' frame-' + chapter + (journal ? ' journal' : '')
+      }
       style={
         manual
           ? {
@@ -370,7 +373,7 @@ export function Journey({ settings, menus, standalone = false }) {
                     ? groups.length
                       ? 'Food counters'
                       : 'Counter concepts'
-                    : 'Journey of a feast'}
+                    : 'Kitchen journal · 0' + chapter + ' / 06'}
               </Label>
               {standalone ? (
                 <h1>{active?.[0] || name}</h1>
@@ -414,15 +417,21 @@ export function Journey({ settings, menus, standalone = false }) {
                   ))}
                 </div>
               ) : (
-                <button className="link" onClick={() => go(chapter + 1)}>
-                  {chapters[chapter + 1][0]} <ChevronRight size={16} />
-                </button>
+                <div className="journalActions">
+                  <button className="link" onClick={() => go(chapter + 1)}>
+                    {chapters[chapter + 1][0]} <ChevronRight size={16} />
+                  </button>
+                  <a href="#services" onClick={() => setPlaying(false)}>
+                    Explore services <ArrowDown size={15} />
+                  </a>
+                </div>
               )}
             </>
           )}
         </div>
         {ring && (
           <div className="vessels" aria-label="Select a vessel">
+            <small>Lift a lid</small>
             {food.slice(0, 3).map(([title], i) => (
               <button
                 key={i}
@@ -464,11 +473,11 @@ export function Journey({ settings, menus, standalone = false }) {
                 className="cue"
                 onClick={() => {
                   if (!ring) go(chapter + 1);
-                  else document.querySelector('#menus')?.scrollIntoView();
+                  else document.querySelector('#services')?.scrollIntoView();
                 }}
               >
                 <ArrowDown size={17} />
-                {ring ? 'To the menu' : manual ? 'Next scene' : 'Scroll to explore'}
+                {ring ? 'To services' : manual ? 'Next scene' : 'Scroll to explore'}
               </button>
             )
           )}

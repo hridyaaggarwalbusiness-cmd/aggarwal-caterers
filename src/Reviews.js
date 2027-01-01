@@ -104,44 +104,47 @@ export function ReviewSystem({ reviews, googleRating, googleReviewCount }) {
   }, [open, paused, count]);
   return (
     <section id="reviews" className="section reviews" {...swipe}>
-      <Label>Guest reviews</Label>
-      {item ? (
-        <article className="paper" key={item.docId}>
-          <blockquote>“{item.text}”</blockquote>
-          <strong>
-            {item.name}
-            {item.eventType && ' · ' + item.eventType}
-          </strong>
-          {item.rating > 0 && <small>{item.rating} / 5</small>}
-        </article>
-      ) : (
-        <h2>
-          How was <em>your celebration?</em>
-        </h2>
-      )}
-      {count > 1 && (
-        <>
-          <Arrows what="review" move={move} />
-          <button className="link" onClick={() => setPaused(!paused)}>
-            {paused ? 'Play' : 'Pause'}
-          </button>
-        </>
-      )}
-      {googleRating && (
-        <p>
-          Google rating · {googleRating} / 5{' '}
-          {googleReviewCount && ' · ' + googleReviewCount + ' reviews'}
-        </p>
-      )}
-      <button
-        className="btn dark"
-        onClick={() => {
-          setOpen(true);
-          setSubmitted(false);
-        }}
-      >
-        Write a Review
-      </button>
+      <img className="reviewImage" src="/art/story0.webp" loading="lazy" alt="" />
+      <div className="guestbook">
+        <Label>Guest reviews</Label>
+        {item ? (
+          <article className="paper" key={item.docId}>
+            <blockquote>“{item.text}”</blockquote>
+            <strong>
+              {item.name}
+              {item.eventType && ' · ' + item.eventType}
+            </strong>
+            {item.rating > 0 && <small>{item.rating} / 5</small>}
+          </article>
+        ) : (
+          <h2>
+            How was <em>your celebration?</em>
+          </h2>
+        )}
+        {count > 1 && (
+          <>
+            <Arrows what="review" move={move} />
+            <button className="link" onClick={() => setPaused(!paused)}>
+              {paused ? 'Play' : 'Pause'}
+            </button>
+          </>
+        )}
+        {googleRating && (
+          <p>
+            Google rating · {googleRating} / 5{' '}
+            {googleReviewCount && ' · ' + googleReviewCount + ' reviews'}
+          </p>
+        )}
+        <button
+          className="btn dark"
+          onClick={() => {
+            setOpen(true);
+            setSubmitted(false);
+          }}
+        >
+          Write a Review
+        </button>
+      </div>
       {open && (
         <Modal title="Write a review" close={() => setOpen(false)}>
           <h3>Share your experience</h3>

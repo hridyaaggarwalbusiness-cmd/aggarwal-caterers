@@ -29,10 +29,11 @@ import {
 import './App.css';
 import './Journey.css';
 import './Palace.css';
-import { Kitchen, Tasting, Dining, Service } from './Film';
+import { Kitchen, Tasting } from './Film';
 import './Lake.css';
 import './Film.css';
 import './Atelier.css';
+import './Interiors.css';
 
 const AdminApp = lazy(() => import('./AdminApp'));
 const paths = [...links, ...destinations];
@@ -135,9 +136,9 @@ function PublicSite() {
     />
   );
   const faq = (
-    <section className="section split faq" id="faq">
+    <section className="section faq" id="faq">
       <div>
-        <Label>FAQs</Label>
+        <Label>Frequently asked questions</Label>
         <h2>
           Before you <em>book.</em>
         </h2>
@@ -166,16 +167,14 @@ function PublicSite() {
     '/': (
       <>
         <Journey {...props} />
-        <Kitchen />
-        <Tasting {...props} />
-        <Wedding {...props} full />
-        <Dining />
-        {menu}
-        <Service />
-        <Story />
         <Occasions {...props} />
-        <Process />
+        <Tasting {...props} />
+        {menu}
+        <Wedding {...props} />
         {portfolio}
+        <Kitchen />
+        <Story />
+        <Process />
         {feedback}
         {faq}
         {plan}
@@ -185,6 +184,8 @@ function PublicSite() {
     '/about': (
       <>
         <AboutPage {...props} />
+        <Kitchen />
+        <Story />
         {feedback}
         <Process />
       </>
@@ -259,11 +260,12 @@ function PublicSite() {
       <Header {...{ settings, phone, page }} />
       <main key={page}>{pages[page] || pages['/']}</main>
       <DishDialog booking={booking} />
-      <Closing />
-      <footer>
+      {!home && page !== '/contact' && page !== '/plan' && <Closing />}
+      <footer className="directory">
         <div className="colophon">
           <span>© {new Date().getFullYear()} Aggarwal Caterers</span>
           <span>Vegetarian catering · {settings.serviceArea}</span>
+          <span>AI illustrations show menu and styling ideas.</span>
         </div>
         <div>
           <Brand />

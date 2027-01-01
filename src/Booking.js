@@ -402,17 +402,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
     return (
       <label className={['location', 'email', 'requirements'].includes(name) ? 'wide' : ''}>
         {label}
-        {type === 'textarea' ? (
-          <textarea {...control} />
-        ) : type === 'select' ? (
-          <select {...control}>
-            {eventTypes.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        ) : (
-          <input type={type} {...control} />
-        )}
+        {type === 'textarea' ? <textarea {...control} /> : <input type={type} {...control} />}
         {errors[name] && (
           <span className="error" role="alert">
             {errors[name]}
@@ -422,14 +412,10 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
     );
   }
   return (
-    <section id="inquiry" className="split invite section">
-      <div>
-        <Label>Event enquiry</Label>
-        <Heading>
-          Design your <em>celebration.</em>
-        </Heading>
+    <section id="inquiry" className="invite studio">
+      <div className="draft">
         <div
-          className="preview-hall"
+          className="draftImage"
           style={{
             backgroundImage:
               'linear-gradient(#08163118,#08163153),url(/art/' +
@@ -446,44 +432,53 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
             backgroundSize: 'cover',
           }}
         >
-          <Viewport
-            type="plan"
-            settings={{
-              angle: event * 0.41 + Math.min(1, Number(form.guests) / 900) * 0.36 + step * 0.14,
-              color: mood?.[2] || colors[event],
-              live: live || Boolean(activeMenu),
-              textures: featured,
-              corporate: event === 3,
-              dessert: form.preferences.includes('Desserts'),
-            }}
-          >
-            <div className="alternate">
-              <img
-                src={
-                  '/art/' +
-                  (live ? 'story2' : 'occasion' + (event === 3 ? 1 : event > 1 ? 2 : 0)) +
-                  '.webp'
-                }
-                loading="lazy"
-                alt=""
-              />
-            </div>
-          </Viewport>
-          <span>
-            {form.eventType} · {form.guests ? form.guests + ' guests' : 'Styling concept'}
-            {live ? ' · Live counters' : ''}
-          </span>
+          {step > 0 && (
+            <Viewport
+              type="plan"
+              settings={{
+                angle: event * 0.41 + Math.min(1, Number(form.guests) / 900) * 0.36 + step * 0.14,
+                color: mood?.[2] || colors[event],
+                live: live || Boolean(activeMenu),
+                textures: featured,
+                corporate: event === 3,
+                dessert: form.preferences.includes('Desserts'),
+              }}
+            >
+              <div className="alternate">
+                <img
+                  src={
+                    '/art/' +
+                    (live ? 'story2' : 'occasion' + (event === 3 ? 1 : event > 1 ? 2 : 0)) +
+                    '.webp'
+                  }
+                  loading="lazy"
+                  alt=""
+                />
+              </div>
+            </Viewport>
+          )}
+          <div>
+            <Label>Event enquiry</Label>
+            <Heading>{form.eventType || 'Your event'}</Heading>
+            <span>
+              {form.guests ? form.guests + ' guests' : 'Styling concept'}
+              {live ? ' · Live counters' : ''}
+            </span>
+            <p>{[mood?.[0], form.location, form.startDate].filter(Boolean).join(' · ')}</p>
+          </div>
         </div>
-        <p>
-          Tell us what you have in mind. We’ll be in touch within {settings.responseWindow} to
-          discuss your menu, service and timing.
-        </p>
-        <a href={phone}>
-          <Phone size={18} />
-          {settings.businessPhone}
-        </a>
-        <WhatsApp href={draft}>Chat on WhatsApp</WhatsApp>
-        <small>Bookings · {settings.bookingStatus}</small>
+        <div className="draftContact">
+          <p>
+            Tell us what you have in mind. We’ll be in touch within {settings.responseWindow} to
+            discuss your menu, service and timing.
+          </p>
+          <a href={phone}>
+            <Phone size={18} />
+            {settings.businessPhone}
+          </a>
+          <WhatsApp href={draft}>Chat on WhatsApp</WhatsApp>
+          <small>Bookings · {settings.bookingStatus}</small>
+        </div>
       </div>
       <div id="invitation" className="paper">
         {submittedInquiry ? (
@@ -527,7 +522,35 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
               <div className="form-grid">
                 {step === 0 && (
                   <>
-                    {field('eventType', 'Event type', 'select')}
+                    <div className="wide eventPicks" role="group" aria-label="Event type">
+                      {eventTypes.map((name, i) => (
+                        <button
+                          type="button"
+                          key={name}
+                          aria-pressed={event === i}
+                          onClick={() => updateField('eventType', name)}
+                        >
+                          <img
+                            src={
+                              '/art/' +
+                              [
+                                'occasion0',
+                                'mood3',
+                                'course4',
+                                'occasion1',
+                                'occasion2',
+                                'mood0',
+                                'story3',
+                              ][i] +
+                              '.webp'
+                            }
+                            alt=""
+                          />
+                          {name}
+                          {event === i && <Check size={16} />}
+                        </button>
+                      ))}
+                    </div>
                     <div className="wide occasion-note">
                       <span>At the table</span>
                       <p>

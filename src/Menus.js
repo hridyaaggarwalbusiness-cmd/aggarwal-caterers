@@ -116,24 +116,24 @@ export function Menus({ menus, booking, wa, full }) {
     </div>
   );
   return (
-    <section
-      id="menus"
-      style={{ '--cloth': "url('/art/story3.webp')" }}
-      className={'section menus mode-' + mode}
-    >
-      <div className="menu-layout">
-        <div className="menu-intro">
+    <section id="menus" className={'folio carte mode-' + mode}>
+      <div className="spreadTitle">
+        <div>
           <Label>Vegetarian dining</Label>
           <Heading>
-            The Royal <em>Menu.</em>
+            The <em>menu.</em>
           </Heading>
-          <div className="modes">
-            {['3D Explorer', 'Menu Book', 'Browse all'].map((text, i) => (
-              <button key={text} aria-pressed={mode === i} onClick={() => setMode(i)}>
-                {text}
-              </button>
-            ))}
-          </div>
+        </div>
+        <div className="modes">
+          {['By dish', 'Menu Book', 'Browse all'].map((text, i) => (
+            <button key={text} aria-pressed={mode === i} onClick={() => setMode(i)}>
+              {text}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="carteBody">
+        <div className="carteNote">
           <p>
             {live
               ? 'Choose a menu to see its dishes and pricing. You can adjust your selection before sending an enquiry.'
@@ -208,6 +208,7 @@ export function Menus({ menus, booking, wa, full }) {
 
 function Explore({ menus, booking, mode }) {
   const rows = choices(menus);
+  const [model, toggleModel] = useState(false);
   const items = rows.length
     ? rows
     : menus.map((m) => [
@@ -265,7 +266,7 @@ function Explore({ menus, booking, mode }) {
       </a>
     );
   return (
-    <div className="explore">
+    <div className="catalogue">
       <div className="search">
         {mode === 2 && (
           <>
@@ -311,7 +312,7 @@ function Explore({ menus, booking, mode }) {
           ))}
         </select>
       </div>
-      {!live && <small>Culinary concepts</small>}
+
       {!total ? (
         <p>No dishes match this search.</p>
       ) : mode === 2 ? (
@@ -319,9 +320,7 @@ function Explore({ menus, booking, mode }) {
           {visible.map((row, i) => (
             <details key={row[0] + i}>
               <summary>
-                {row[2] != null && (
-                  <img loading="lazy" alt="" src={'/art/food' + row[2] + '.webp'} />
-                )}
+                {row[2] != null && <img loading="lazy" alt="" src={dishArt(row[2])} />}
                 {row[0]}
                 <span>+</span>
               </summary>
@@ -332,7 +331,7 @@ function Explore({ menus, booking, mode }) {
         </div>
       ) : (
         <div
-          className="lazy-susan"
+          className="dishShow"
           tabIndex={0}
           role="group"
           aria-label="Rotate dishes"
@@ -351,31 +350,62 @@ function Explore({ menus, booking, mode }) {
             } else start.current = null;
           }}
         >
-          <Viewport
-            type="explorer"
-            settings={{ position, total, textures: visible.map((row) => row[2]) }}
-            onPick={(offset) => {
-              if (start.current !== 'drag') move(offset);
-            }}
-          >
-            <div className="alternate">
-              <img
-                alt=""
-                src={'/art/' + (item[2] != null ? 'food' + item[2] : 'story2') + '.webp'}
-              />
+          <div className="dishImage">
+            {!model ? (
+              <img key={current} src={dishArt(item[2])} alt="" />
+            ) : (
+              <Viewport
+                type="explorer"
+                settings={{ position, total, textures: visible.map((row) => row[2]) }}
+                onPick={(offset) => {
+                  if (start.current !== 'drag') move(offset);
+                }}
+              >
+                <div className="alternate">
+                  <img
+                    alt=""
+                    src={'/art/' + (item[2] != null ? 'food' + item[2] : 'story2') + '.webp'}
+                  />
+                </div>
+              </Viewport>
+            )}
+            <button onClick={() => toggleModel(!model)}>
+              {model ? 'View illustration' : 'Explore in 3D'}
+            </button>
+          </div>
+          <div className="dishNotes">
+            {total > 1 && <Arrows move={move} what="dish" />}
+            <div key={item[0] + current} aria-live="polite">
+              <small>
+                {current + 1} / {total} · {item[4]}
+                {!live ? ' · Concept' : ''}
+              </small>
+              <h3>{item[0]}</h3>
+              <p>{item[1]}</p>
+              {action(item)}
             </div>
-          </Viewport>
-          {total > 1 && <Arrows move={move} what="dish" />}
-          <div key={item[0] + current} aria-live="polite">
-            <small>
-              {current + 1} / {total} · {item[4]}
-            </small>
-            <h3>{item[0]}</h3>
-            <p>{item[1]}</p>
-            {action(item)}
+            {!live && (
+              <div className="contactSheet">
+                {visible.map(([name, , id], i) => (
+                  <button
+                    aria-pressed={i === current}
+                    key={name}
+                    aria-label={'Show ' + name}
+                    onClick={() => setPosition(i)}
+                  >
+                    <img src={dishArt(id)} alt="" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
     </div>
   );
 }
+
+const dishArt = (id) =>
+  '/art/' +
+  (id == null ? 'story3' : id >= 6 ? 'food' + id : 'course' + [2, 0, 3, 5, 1, 4][id]) +
+  '.webp';

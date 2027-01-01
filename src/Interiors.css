@@ -1,0 +1,1466 @@
+.site {
+  --pine: #103a32;
+  --cream: #fff9eb;
+  --red: #792833;
+  --thread: 1px solid #af865954;
+}
+.site .folio {
+  padding: clamp(62px, 7vw, 130px) var(--rail);
+  position: relative;
+  background: var(--ivory);
+  color: var(--pine);
+}
+.site .folio :is(h1, h2) {
+  font: 500 clamp(48px, 5.65vw, 110px) / 0.98 var(--display);
+  letter-spacing: -0.045em;
+  margin: 16px 0 24px;
+  color: inherit;
+}
+.site .folio em {
+  color: var(--red);
+  font-weight: 500;
+}
+.site .folio p {
+  max-width: 49ch;
+  font-size: clamp(15px, 1.12vw, 20px);
+}
+.site .folio .link {
+  margin-top: 20px;
+  color: var(--red);
+}
+.site .folio .label {
+  color: #895a2e;
+}
+.site .spreadTitle {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 3vw;
+}
+.site .spreadTitle :is(h1, h2) {
+  margin-bottom: 0;
+}
+.site .spreadTitle > p {
+  max-width: 36ch;
+}
+.site .spreadTitle > .link {
+  margin-bottom: 9px;
+}
+.site.inside main > .folio:first-child:not(.rites) {
+  padding-top: clamp(123px, 10vw, 175px);
+}
+.site .atlas {
+  background: linear-gradient(90deg, #f7eddc, #fffaf0 65%, #f9f0df);
+}
+.panels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.45vw;
+}
+.site .panels a {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.1vw;
+  color: white;
+  height: clamp(420px, 37vw, 690px);
+  overflow: hidden;
+}
+.panels a:after,
+.panels img,
+.memoir > img,
+.memoir:after,
+.salonPage > div img,
+.prints img,
+.prints button:before,
+.draftImage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.panels a:after,
+.prints button:before,
+.draftImage:after {
+  background: linear-gradient(#12090963, transparent 30%, #14090747 48%, #130905f5);
+}
+.site .panels small {
+  font: italic 32px var(--display);
+  color: var(--cream);
+}
+.site .panels a svg {
+  position: absolute;
+  top: 2vw;
+  right: 2vw;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  padding: 10px;
+  width: 48px;
+  height: 48px;
+  background: #180d0830;
+  transition: 0.4s;
+}
+.site .panels strong {
+  font: 500 clamp(36px, 3vw, 70px) / 0.99 var(--display);
+  letter-spacing: -0.04em;
+  display: block;
+}
+.site .panels a p {
+  color: #fff4e4;
+  margin-top: 15px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.panels article > div {
+  padding: 27px 0;
+  border-bottom: var(--thread);
+}
+.panels h4 {
+  font: 600 28px var(--display);
+  margin-bottom: 10px;
+}
+.panels img,
+.prints img {
+  transition: transform 1.1s var(--ease);
+}
+.panels a:is(:hover, :focus-visible) img,
+.prints button:hover img {
+  transform: scale(1.06);
+}
+.panels a:hover svg {
+  background: var(--cream);
+  color: var(--pine);
+}
+.site :is(.chef, .plates, .rites).folio {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 620px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 6vw;
+  padding-block: calc(40px + 6svh) 5svh;
+}
+.site .plates.folio,
+.site .correspondence,
+.site .signoff,
+.site .album {
+  background: var(--pine);
+  color: var(--cream);
+}
+.site :is(.plates, .correspondence, .signoff, .album, .memoir, .host).folio :is(.label, .link, em) {
+  color: var(--gold);
+}
+.site :is(.plates, .correspondence, .album, .memoir, .host).folio p {
+  color: #fff6e1df;
+}
+.site .platePhoto {
+  width: min(41vw, 74svh);
+  aspect-ratio: 1;
+  justify-self: center;
+  position: relative;
+  outline: 1px solid #e8ca8899;
+  outline-offset: 10px;
+  background: #122920;
+}
+.site :is(.platePhoto, .dishImage) > img {
+  height: 100%;
+  object-fit: cover;
+}
+.site .platePhoto .alternate img,
+.site .dishImage .alternate img {
+  height: 100%;
+  object-fit: contain;
+}
+.site .platePhoto .photoReturn,
+.site .dishImage button {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #16251de8;
+  color: #fff5df;
+  padding: 12px 20px;
+  border: 1px solid #fffa;
+  border-radius: 40px;
+  white-space: nowrap;
+  font-size: 14px;
+  z-index: 2;
+}
+.site .contactSheet {
+  display: flex;
+  gap: clamp(6px, 1vw, 16px);
+  margin: 30px 0;
+}
+.site .contactSheet button {
+  width: 14%;
+  aspect-ratio: 1;
+  outline-offset: 3px;
+  opacity: 0.67;
+}
+.site .contactSheet img {
+  height: 100%;
+  border-radius: inherit;
+}
+.site .contactSheet button:is(:hover, [aria-pressed='true']) {
+  outline: 1px solid #cd9554;
+  opacity: 1;
+}
+.site .plateInfo .contactSheet {
+  margin: 0 0 5svh;
+}
+.site .plateInfo .contactSheet button {
+  border-radius: 50%;
+}
+.site .plateInfo .taste-controls {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 26px 0;
+}
+.site .plateInfo .taste-controls button {
+  margin: 0;
+}
+.site .chef.folio {
+  grid-template-columns: 56% 1fr;
+  background: #f3e4d2;
+  padding-left: 0;
+}
+.chefShot,
+.ritualStage {
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+}
+.site .chefShot .scene-frames {
+  z-index: 0;
+}
+.site .chefText .contactSheet button {
+  width: 25%;
+  aspect-ratio: 1.45;
+}
+.site .rites.folio {
+  grid-template-columns: 35% 1fr;
+  background: #f8ecdc;
+  gap: 4vw;
+}
+.site .ceremonies :is(h1, h2) {
+  font-size: clamp(40px, 4.45vw, 95px);
+}
+.site .ceremonies button {
+  display: flex;
+  align-items: center;
+  gap: 1.6vw;
+  border-top: var(--thread);
+  width: 100%;
+  padding: 1.2svh 0;
+  font: 500 clamp(26px, 2.7vw, 57px) var(--display);
+  transition: 0.4s;
+}
+.site .ceremonies button span {
+  font: 12px var(--body);
+  color: var(--brass);
+}
+.site .ceremonies button img {
+  width: clamp(42px, 7svh, 82px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.site .ceremonies button:is([aria-current], :hover) {
+  color: var(--red);
+  font-style: italic;
+  padding-left: 1vw;
+}
+.site .ceremonies [aria-current]:after {
+  content: '✧';
+  margin-left: auto;
+}
+.site .rites .ceremony {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  mask-image: none;
+  transform: none;
+}
+.site .ritualStage {
+  display: flex;
+  align-items: end;
+  background: #301110;
+  overflow: hidden;
+  border-radius: 48% 48% 0 0 / 35% 35% 0 0;
+  outline: 1px solid #ba9258;
+  outline-offset: 8px;
+}
+.site .ritualText {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(transparent, #190906ca 32%, #1c0605eb);
+  padding: 11svh 3vw 3.5svh;
+  color: var(--cream);
+  z-index: 2;
+}
+.site .ritualText p {
+  color: var(--cream);
+  margin-top: 12px;
+  max-width: 62ch;
+}
+.site .ritualText .arrows {
+  float: right;
+  margin-top: 10px;
+}
+.site .ritualText .link {
+  color: var(--gold);
+}
+.site .host,
+.site .salonPage,
+.site .counterSpread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7vw;
+  align-items: center;
+}
+.site .host {
+  background: #43141c;
+  color: var(--ivory);
+}
+.site .host img {
+  height: clamp(330px, 37vw, 760px);
+  border-radius: 50% 50% 0 0;
+}
+.site .counterSpread {
+  grid-template-columns: 40% 1fr;
+  gap: 6vw;
+}
+.counterSpread > img {
+  height: 38vw;
+}
+.site .counterSpread img:last-child {
+  position: absolute;
+  bottom: 12%;
+  left: 46%;
+  width: 17%;
+  aspect-ratio: 1;
+  height: auto;
+  border: 8px solid var(--ivory);
+  border-radius: 50%;
+}
+.site .counterSpread p {
+  margin-top: 14px;
+}
+.site .memoir {
+  min-height: 88svh;
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+  color: white;
+}
+.site .memoir:after {
+  background: linear-gradient(90deg, #130604df, transparent);
+}
+.site .memoir p {
+  font: italic 32px/1.18 var(--display);
+  max-width: 28ch;
+}
+.site .memoir h1 {
+  font-size: 8vw;
+}
+.columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3vw;
+  margin-top: 55px;
+  border-top: var(--thread);
+}
+.site .columns span {
+  display: block;
+  font: italic 48px var(--display);
+  color: var(--brass);
+}
+.site .columns article {
+  padding-top: 22px;
+}
+.site .columns h3 {
+  font-size: clamp(29px, 2.35vw, 54px);
+  margin: 12px 0 18px;
+}
+.site .salonPage > div {
+  position: relative;
+  isolation: isolate;
+  height: 72svh;
+  min-height: 495px;
+}
+.site .salonPage small {
+  position: absolute;
+  bottom: 0;
+  padding: 14px 20px;
+  background: var(--pine);
+  color: white;
+  letter-spacing: 0.1em;
+}
+.site .salonPage article > div {
+  border-top: var(--thread);
+}
+.site .salonPage button {
+  font: 500 32px var(--display);
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.site .salonPage button[aria-expanded='true'] {
+  color: var(--red);
+  font-style: italic;
+}
+.site .salonPage p {
+  margin-bottom: 18px;
+}
+.site .salonPage .btn {
+  margin-top: 24px;
+  background: var(--pine);
+  color: white;
+}
+.site .correspondence {
+  background:
+    linear-gradient(#10282166, #1509067a),
+    var(--hall) center/cover;
+  text-align: center;
+}
+.site .correspondence > div {
+  padding: 3vw;
+  margin: auto;
+  width: min(730px, 100%);
+  background: #0c322ef7;
+  outline: 1px solid #c7aa6f;
+  outline-offset: -13px;
+}
+.site .correspondence .emblem {
+  position: relative;
+  inset: auto;
+  margin: 0 auto 10px;
+  width: 90px;
+  height: 90px;
+}
+.site .correspondence p {
+  margin: 20px auto;
+}
+.site .reach {
+  border-block: var(--thread);
+  padding: 18px 0;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin: 24px auto;
+  width: fit-content;
+}
+.site .reach a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.site .reach a:hover {
+  color: var(--gold);
+}
+.site .signoff {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  padding-block: 5vw;
+}
+.site .signoff h2 {
+  font-size: 4.6vw;
+  margin: 0;
+}
+.site .signoff .crest {
+  width: 80px;
+  color: var(--gold);
+}
+.site footer.directory {
+  background: #0b241f;
+  padding-block: 50px;
+}
+.site .carte {
+  background: #fff9f0;
+}
+.site .carte .modes,
+.site .albumTabs {
+  display: flex;
+  gap: 2vw;
+  border-bottom: var(--thread);
+}
+.site .carte .modes button,
+.site .albumTabs button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 12px 0;
+  color: inherit;
+  font-size: 16px;
+  border-bottom: 2px solid transparent;
+}
+.site .carte .modes button:is([aria-pressed='true'], :hover),
+.site .albumTabs button:is([aria-pressed='true'], :hover) {
+  border-color: currentColor;
+  color: var(--red);
+}
+.site .albumTabs button:is([aria-pressed='true'], :hover) {
+  color: var(--gold);
+}
+.site .carteBody {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 32px;
+}
+.site .carteNote {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: var(--thread);
+  padding-top: 24px;
+}
+.site .carteNote .link {
+  margin-top: 0;
+}
+.site .carte.mode-1 .carteBody {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  align-items: center;
+  background: #f1e4d1;
+  padding: 4vw;
+}
+.site .mode-1 .carteNote {
+  display: grid;
+  padding: 2vw;
+  gap: 32px;
+  justify-items: start;
+}
+.site .catalogue {
+  position: relative;
+  min-width: 0;
+}
+.site .catalogue .search {
+  margin: 0;
+}
+.site .mode-0 .catalogue .search {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  width: auto;
+  max-width: 34%;
+}
+.site .catalogue .search select {
+  color: var(--pine);
+  max-width: 100%;
+}
+.dishShow {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 6vw;
+  align-items: center;
+}
+.dishImage {
+  height: clamp(420px, 37vw, 740px);
+  position: relative;
+  background: #2d1712;
+}
+.site :is(.dishImage, .platePhoto) .viewport {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.site .dishNotes {
+  padding-top: 64px;
+}
+.site .dishNotes small {
+  display: block;
+  margin: 25px 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.site .dishNotes h3 {
+  font-size: clamp(40px, 5vw, 88px);
+  margin-bottom: 14px;
+}
+.site .dishNotes .contactSheet {
+  margin: 3vw 0 0;
+}
+.site .dishNotes .contactSheet button {
+  min-width: 0;
+}
+.site .catalogue .index-list {
+  max-height: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 4vw;
+  margin-top: 24px;
+}
+.site .catalogue summary img {
+  width: 72px;
+  height: 72px;
+  border-radius: 0;
+}
+.site .catalogue summary {
+  font: 500 28px var(--display);
+}
+.site .albumTabs {
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.site .prints {
+  display: grid;
+  grid-auto-rows: 19vw;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.15vw;
+}
+.site .prints button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: left;
+}
+.site .prints button:nth-child(6n + 1) {
+  grid-area: span 2 / span 2;
+}
+.site .prints button:nth-child(6n) {
+  grid-column: span 2;
+}
+.site .prints button:before {
+  background: linear-gradient(transparent 52%, #120705df);
+  z-index: 0;
+}
+.site .prints span {
+  position: absolute;
+  left: 8%;
+  bottom: 7%;
+  font: 500 clamp(21px, 2vw, 42px) / 1.05 var(--display);
+}
+.site .prints small {
+  display: block;
+  margin-top: 8px;
+  font: 10px var(--body);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.site .prints svg {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  filter: drop-shadow(0 1px 4px black);
+}
+.site .album .walk {
+  margin-inline: calc(-1 * var(--rail));
+}
+.site .album .album-link {
+  margin-top: 36px;
+}
+.site .reviews.section {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  padding: 0;
+  background: #ede1cb;
+  color: var(--pine);
+  align-items: center;
+  isolation: isolate;
+}
+.site .reviews.section:before,
+.site .faq.section:before {
+  display: none;
+}
+.site .reviews .reviewImage {
+  height: 100%;
+  min-height: 450px;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+}
+.site .reviews .guestbook {
+  grid-column: 2;
+  padding: 82px 6vw;
+  min-height: 460px;
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+}
+.site .reviews .guestbook :is(.label, em) {
+  color: var(--brass);
+}
+.site .reviews .guestbook :is(h2, strong, small, .link, p) {
+  color: var(--pine);
+  margin: 0;
+}
+.site .reviews .guestbook .paper {
+  background: none;
+  box-shadow: none;
+  outline: 0;
+  border: 0;
+  color: var(--pine);
+  padding: 0;
+}
+.site .reviews .guestbook .btn {
+  background: var(--pine);
+  color: white;
+}
+.site .section.faq {
+  text-align: left;
+  padding-inline: max(var(--rail), calc(50vw - 470px));
+}
+.site .section.faq > div:first-child {
+  text-align: center;
+  margin-bottom: 35px;
+}
+.site .section.faq summary {
+  font: 600 clamp(23px, 2vw, 40px) / 1.15 var(--display);
+  color: var(--pine);
+}
+.site .studio.invite {
+  display: grid;
+  grid-template-columns: 41% 59%;
+  gap: 0;
+  align-items: start;
+  background: #fffbf3;
+  color: var(--pine);
+  padding: 0;
+}
+.site.page-plan .studio {
+  margin-top: 72px;
+}
+.site .studio .draft {
+  display: block;
+  position: sticky;
+  top: 72px;
+  width: 100%;
+  background: var(--pine);
+  color: var(--cream);
+}
+.site .draftImage {
+  height: max(450px, 65svh);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+}
+.site .draftImage .viewport {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: -2;
+}
+.site .draftImage > div:last-child {
+  padding: 3.2vw;
+  width: 100%;
+}
+.site .draftImage :is(h1, h2) {
+  font-size: clamp(46px, 5vw, 95px);
+  color: white;
+  margin: 15px 0;
+}
+.site .draftImage .label {
+  color: var(--gold);
+}
+.site .draftImage p {
+  margin: 0;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.site .draftContact {
+  padding: 2vw 3vw;
+}
+.site .draftContact a {
+  margin-right: 18px;
+  font-size: 14px;
+}
+.site .draftContact small {
+  display: block;
+  margin-top: 10px;
+  color: var(--gold);
+}
+.site .draftContact p {
+  margin: 0 0 8px;
+  color: #fff3dc;
+  font-size: 14px;
+}
+.site .studio .paper {
+  background: transparent;
+  outline: 0;
+  box-shadow: none;
+  width: 100%;
+  min-width: 0;
+  padding: 4vw 5vw;
+}
+.site .studio legend {
+  color: var(--pine);
+  font-size: clamp(34px, 3.2vw, 60px);
+}
+.eventPicks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.site .eventPicks button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 7px 12px 7px 7px;
+  border: var(--thread);
+  font-size: 15px;
+  color: var(--pine);
+}
+.site .eventPicks button:is([aria-pressed='true'], :hover) {
+  background: var(--pine);
+  color: white;
+}
+.site .eventPicks svg {
+  margin-left: auto;
+}
+.site .eventPicks img {
+  width: clamp(40px, 3.7vw, 72px);
+  aspect-ratio: 1;
+}
+.site .studio .occasion-note {
+  padding: 12px 0;
+  border: none;
+}
+.site .studio .actions {
+  margin-top: 12px;
+}
+.site .studio .btn.dark {
+  background: var(--pine);
+}
+@media (max-width: 940px) {
+  .site .folio {
+    padding-inline: 5vw;
+  }
+  .site .columns {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+  .site .eventPicks button {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .site .eventPicks img {
+    width: 34px;
+  }
+  .site .plateInfo .taste-controls {
+    gap: 12px;
+  }
+  .site .ritualText {
+    padding-inline: 20px;
+  }
+  .site .prints span {
+    font-size: 21px;
+  }
+  .site .carte.mode-1 .carteBody {
+    padding: 22px;
+  }
+}
+@media (max-width: 740px) {
+  .site .spreadTitle {
+    display: block;
+    margin-bottom: 26px;
+  }
+  .site .spreadTitle > p,
+  .site .spreadTitle > div + div {
+    margin-top: 14px;
+  }
+  .site .folio {
+    padding-block: 52px;
+  }
+  .site.inside main > .folio:first-child:not(.rites) {
+    padding-top: 102px;
+  }
+  .site .folio :is(h1, h2) {
+    font-size: clamp(41px, 10.8vw, 58px);
+    margin: 12px 0;
+  }
+  .site .folio p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .site .folio .label {
+    font-size: 10px;
+  }
+  .site .panels,
+  .site .columns,
+  .site .salonPage,
+  .site .host,
+  .site .counterSpread,
+  .site .studio.invite,
+  .site .carte.mode-1 .carteBody,
+  .site .dishShow,
+  .site .catalogue .index-list {
+    grid-template-columns: 1fr;
+  }
+  .site .panels {
+    gap: 20px;
+  }
+  .site .panels a {
+    height: 320px;
+    padding: 23px;
+  }
+  .site .panels a svg {
+    top: 18px;
+    right: 18px;
+  }
+  .site .panels article > div {
+    padding: 16px 0 20px;
+  }
+  .site .panels a p {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .site :is(.chef, .plates, .rites).folio {
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto;
+    gap: 24px;
+    padding: 84px 6vw 24px;
+    min-height: 690px;
+    align-content: center;
+  }
+  .site .platePhoto {
+    width: min(36svh, 78vw);
+    outline-offset: 5px;
+  }
+  .site .plateInfo .contactSheet {
+    margin: 0 auto 15px;
+    justify-content: space-between;
+    max-width: 390px;
+  }
+  .site .plateInfo .taste-controls {
+    margin: 12px 0;
+    justify-content: space-between;
+  }
+  .site .plateInfo .btn {
+    min-height: 46px;
+    padding-inline: 16px;
+  }
+  .site .plateInfo p,
+  .site .chefText p {
+    min-height: 63px;
+  }
+  .site .plateInfo h2 {
+    font-size: clamp(32px, 9vw, 46px);
+  }
+  .site .chefShot {
+    height: 40svh;
+  }
+  .site .chefText .contactSheet {
+    margin: 20px 0;
+    display: inline-flex;
+    width: 63%;
+    gap: 9px;
+  }
+  .site .chefText .arrows {
+    float: right;
+    margin-top: 17px;
+  }
+  .site .rites.folio {
+    grid-template-rows: auto 1fr;
+    gap: 16px;
+    padding-bottom: 32px;
+  }
+  .site .ceremonies > div:last-child {
+    display: flex;
+    justify-content: space-between;
+  }
+  .site .ceremonies button,
+  .site .ceremonies button:is([aria-current], :hover) {
+    flex-direction: column;
+    gap: 6px;
+    font: 500 clamp(13px, 3.45vw, 20px) var(--body);
+    width: auto;
+    padding: 9px 0;
+    border: none;
+  }
+  .site .ceremonies button span,
+  .site .ceremonies [aria-current]:after {
+    display: none;
+  }
+  .site .ceremonies button[aria-current] img {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+  .site .ceremonies button img {
+    width: clamp(38px, 11vw, 60px);
+  }
+  .site .ritualStage {
+    outline-offset: 4px;
+    border-radius: 50% 50% 0 0 / 25% 25% 0 0;
+  }
+  .site .ritualText h3 {
+    font-size: 30px;
+  }
+  .site .ritualText {
+    padding: 80px 18px 18px;
+  }
+  .site .ritualText p {
+    margin: 8px 0;
+  }
+  .site .ritualText .link {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .site .ritualText .arrows {
+    gap: 6px;
+  }
+  .site .folio .circle {
+    width: 38px;
+    height: 38px;
+  }
+  .site .host img,
+  .site .salonPage > div {
+    height: 37svh;
+    min-height: 250px;
+  }
+  .site .salonPage button {
+    font-size: 27px;
+  }
+  .site .memoir p {
+    font-size: 26px;
+  }
+  .site .memoir h1 {
+    font-size: 15vw;
+  }
+  .site .memoir {
+    min-height: 74svh;
+  }
+  .site .memoir:after {
+    background: #12030580;
+  }
+  .site .counterSpread img {
+    height: 65vw;
+  }
+  .site .counterSpread img:last-child {
+    width: 32%;
+    bottom: 20px;
+    left: 60%;
+    height: auto;
+  }
+  .site .columns {
+    gap: 16px;
+    margin: 24px 0 0;
+  }
+  .site .columns span {
+    float: left;
+    font-size: 26px;
+    margin: 0 18px 10px 0;
+  }
+  .site .columns h3 {
+    margin: 0 0 14px;
+    font-size: 26px;
+  }
+  .site .columns p {
+    clear: left;
+  }
+  .site .signoff {
+    display: grid;
+    text-align: center;
+    justify-items: center;
+  }
+  .site .signoff .crest {
+    width: 58px;
+  }
+  .site .correspondence > div {
+    padding: 38px 23px;
+  }
+  .site .reach a {
+    font-size: 13px;
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+  .site .reach {
+    max-width: 100%;
+  }
+  .site .albumTabs,
+  .site .carte .modes {
+    gap: 5vw;
+  }
+  .site .albumTabs button,
+  .site .carte .modes button {
+    font-size: 14px;
+  }
+  .site .prints {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 52vw;
+    gap: 9px;
+  }
+  .site .prints button:nth-child(6n + 1) {
+    grid-row: span 1;
+  }
+  .site .prints span {
+    font-size: 21px;
+  }
+  .site .album .walk {
+    margin-inline: -5vw;
+  }
+  .site .carteNote {
+    display: grid;
+  }
+  .site .carte.mode-1 .carteBody {
+    padding: 18px 12px;
+    gap: 18px;
+  }
+  .site .mode-1 .carteNote {
+    gap: 12px;
+    padding: 0;
+    border: 0;
+  }
+  .site .mode-1 .carteNote .btn {
+    display: none;
+  }
+  .site .mode-1 .book-stage {
+    margin: 0 auto;
+  }
+  .site .dishImage {
+    height: min(39svh, 85vw);
+  }
+  .site .dishNotes {
+    padding-top: 0;
+  }
+  .site .dishNotes small {
+    margin-top: 16px;
+  }
+  .site .dishNotes .contactSheet {
+    margin-top: 24px;
+  }
+  .site .mode-0 .catalogue .search {
+    top: calc(min(39svh, 85vw) + 6vw);
+    max-width: 60%;
+  }
+  .site .reviews.section {
+    display: block;
+  }
+  .site .reviews .reviewImage {
+    position: static;
+    min-height: 0;
+    width: 100%;
+    height: 240px;
+    object-position: 50% 42%;
+  }
+  .site .reviews .guestbook {
+    min-height: 0;
+    padding: 46px 7vw;
+  }
+  .site .studio .draft {
+    position: relative;
+    top: 0;
+    display: contents;
+  }
+  .site .studio .draftContact {
+    grid-row: 3;
+    background: var(--pine);
+    padding: 28px 6vw;
+  }
+  .site .draftImage {
+    height: 220px;
+    grid-row: 1;
+  }
+  .site .draftImage > div:last-child {
+    padding: 6vw;
+  }
+  .site .draftImage :is(h1, h2) {
+    font-size: 42px;
+    margin: 6px 0;
+  }
+  .site .studio .paper {
+    grid-row: 2;
+    padding: 24px 5vw 44px;
+  }
+  .site .studio legend {
+    margin: 22px 0;
+    font-size: 31px;
+  }
+  .site .studio form ol li {
+    font-size: 10px;
+  }
+  .site .eventPicks {
+    gap: 7px;
+  }
+  .site .eventPicks button {
+    padding: 6px 4px;
+    min-height: 54px;
+  }
+  .site .eventPicks svg {
+    display: none;
+  }
+  .site .studio .occasion-note {
+    padding: 0;
+  }
+  .site .studio .occasion-note p {
+    font-size: 14px;
+  }
+}
+@media (max-height: 740px) and (max-width: 740px) {
+  .site .platePhoto {
+    width: 28svh;
+  }
+  .site .plateInfo .contactSheet {
+    max-width: 274px;
+  }
+  .site .chefShot {
+    height: 33svh;
+  }
+  .site .ceremonies .label {
+    display: none;
+  }
+  .site .rites.folio {
+    gap: 12px;
+  }
+}
+@media (max-height: 640px) {
+  .site :is(.chef, .plates, .rites).folio {
+    height: auto;
+    min-height: 655px;
+  }
+  .site .rites.folio {
+    grid-template-rows: auto;
+    min-height: 730px;
+  }
+  .site .ritualStage,
+  .site .chefShot {
+    min-height: 410px;
+  }
+}
+.site .tasting .plateInfo .btn {
+  background: #f3ce93;
+  color: #34170e;
+}
+.site .courseSlides,
+.site .courseSlides img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.site .courseSlides img {
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+.site .courseSlides img[aria-hidden='false'] {
+  opacity: 1;
+}
+.site .tour.journal .journalActions {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  margin-top: 25px;
+  justify-content: center;
+  font-size: 14px;
+}
+.site .tour.journal .journalActions .link {
+  margin: 0;
+  color: var(--gold);
+}
+.site .tour.journal .journalActions a {
+  color: var(--cream);
+  padding: 10px 0;
+  border-bottom: 1px solid #dfc2987a;
+}
+.site .tour.journal .theatre .narrative {
+  top: 14svh;
+}
+.site .tour.frame-7 .vessels {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.site .tour.frame-7:has(.detail) .vessels {
+  display: none;
+}
+.site .frame-7 .vessels small {
+  font-size: 11px;
+  letter-spacing: 0.17em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.site .frame-7 .vessels button {
+  padding: 10px 17px;
+  background: #142c27f2;
+  border: 1px solid #edcd9180;
+  color: #fff7ea;
+  border-radius: 30px;
+  font-size: 14px;
+}
+.site .frame-7 .vessels button:hover {
+  background: #ffe1ad;
+  color: #241514;
+}
+@media (min-width: 900px) and (min-height: 621px) {
+  .site .tour.journal .theatre .narrative {
+    left: 0;
+    top: 0;
+    padding: 6vw var(--rail) 1vw;
+    width: 44%;
+    height: 100%;
+    background: linear-gradient(110deg, #fbefda, #f1e4cc);
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    text-align: left;
+    text-shadow: none;
+  }
+  .site .tour.journal .narrative h2 {
+    color: var(--pine);
+    text-shadow: none;
+    font: 500 min(6.7vw, 12svh) / 0.93 var(--display);
+    margin: 25px 0;
+  }
+  .site .tour.journal .narrative p {
+    color: #623f34;
+    text-shadow: none;
+    margin: 0;
+    line-height: 1.7;
+  }
+  .site .tour.journal .narrative .label {
+    color: var(--brass);
+  }
+  .site .tour.journal .journalActions {
+    flex-wrap: wrap;
+    justify-content: start;
+    gap: 12px 24px;
+  }
+  .site .tour.journal .journalActions :is(a, .link) {
+    color: var(--red);
+    border-color: #903e3840;
+  }
+  .site .tour.journal .sculpture {
+    left: 20%;
+    top: -6%;
+    pointer-events: none;
+  }
+  .site.homepage .tour.journal .timeline {
+    filter: brightness(0.3);
+  }
+  .site.homepage .tour.journal .cue {
+    left: 69%;
+  }
+  .site .tour.frame-7 .vessels {
+    bottom: 14svh;
+    background: #100b08e6;
+    border-radius: 40px;
+    padding: 8px 10px 8px 22px;
+  }
+}
+@media (max-width: 899px) {
+  .site .tour.journal .journalActions {
+    gap: 15px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .site .tour.journal .theatre .narrative {
+    top: max(84px, 11svh);
+  }
+  .site .tour.journal .theatre .narrative p {
+    font-size: 14px;
+  }
+  .site .tour.frame-7 .vessels {
+    gap: 5px;
+    justify-content: center;
+  }
+  .site .tour.frame-7 .vessels button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .site .frame-7 .vessels small {
+    display: none;
+  }
+  .site .rites.folio {
+    padding-bottom: 64px;
+  }
+  .site .plateInfo .btn {
+    margin-right: 40px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .folio * {
+    transition: none !important;
+  }
+}
+.site .draftImage,
+.site .dishImage,
+.site .platePhoto {
+  overflow: hidden;
+}
+.site .draftImage .alternate img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.site .folio .plates .viewport {
+  width: 100%;
+}
+.site .platePhoto .alternate img,
+.site .dishImage .alternate img {
+  width: 78%;
+  height: auto;
+}
+.site .catalogue .search select {
+  min-width: 0;
+}
+.site .carte .catalogue .search {
+  flex-wrap: wrap;
+}
+.site .carte .catalogue .search input {
+  flex: 1 1 150px;
+}
+.site .studio .draftContact {
+  overflow-wrap: anywhere;
+}
+.site .studio .paper fieldset {
+  min-width: 0;
+}
+.site .ceremonies button {
+  white-space: nowrap;
+}
+.site .prints button:focus-visible {
+  outline-offset: -5px;
+}
+@media (max-width: 370px) {
+  .site .ceremonies button,
+  .site .ceremonies button:is([aria-current], :hover) {
+    font-size: 11px;
+  }
+  .site .ritualText {
+    padding-inline: 11px;
+  }
+  .site .ritualText .arrows {
+    gap: 3px;
+  }
+  .site .ritualText .link {
+    font-size: 12px;
+  }
+  .site .plateInfo .btn {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+}
+.site .platePhoto .photoReturn,
+.site .dishImage:has(.viewport) button {
+  bottom: auto;
+  top: 12px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.site .tasting .plateInfo .btn:hover {
+  background: #fff3de;
+}

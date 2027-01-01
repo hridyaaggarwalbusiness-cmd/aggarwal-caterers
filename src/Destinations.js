@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { ArrowUpRight, ArrowRight, Phone, Mail, Plus } from 'lucide-react';
+import { ArrowUpRight, Phone, Mail } from 'lucide-react';
 import { Label, WhatsApp, Crest, reduced, Arrows } from './ui';
 import { showcaseEvents } from './content';
-import { About } from './Portfolio';
+
 import { Viewport, useSceneClock, SceneFrames } from './Viewport';
 
 function Emblem() {
@@ -27,63 +27,65 @@ function Link({ to, children, action, button }) {
 }
 export function Story() {
   return (
-    <section className="section promise">
-      <Art name="story1" alt="Spices sizzling in a ladle" />
+    <section className="folio host">
+      <Art name="storyboard3" alt="Illustration of chaat served at a wedding" />
       <div>
-        <Crest />
+        <Label>At the counter</Label>
         <h2>
-          At an Indian table, <em>“a little more?”</em> is a way of saying{' '}
-          <em>“stay a little longer.”</em>
+          One plate, <em>two ways.</em>
         </h2>
         <p>
-          At Aggarwal Caterers, that instinct guides the way we plan a vegetarian feast. We ask what
-          your family loves, who needs a separate meal and when everyone can finally sit down
-          together.
+          Extra imli for one guest, no green chutney for the next. At a chaat counter, half the
+          pleasure is in asking for it just the way you like it.
         </p>
-        <Link to="/about">Our story</Link>
+        <Link to="/counters">Visit the live counters</Link>
       </div>
-      <Art name="story3" alt="An emerald and brass place setting" />
     </section>
   );
 }
 export function AboutPage({ settings }) {
   return (
     <>
-      <section className="section split origin night">
+      <section className="folio memoir">
+        <Art priority name="occasion3" alt="Finishing a steaming handi with fresh herbs" />
         <div>
-          <Label>Aggarwal Caterers · {settings.serviceArea}</Label>
+          <Label>Our story · {settings.serviceArea}</Label>
           <h1>
-            From our kitchen <em>to your table.</em>
+            “A little <em>more?”</em>
           </h1>
-          <p>
-            A wedding meal might start with a recipe your family talks about all year. A business
-            lunch often starts with the time everyone has to be back in the room. Our work begins
-            with those details.
-          </p>
+          <p>At an Indian table, it’s a way of saying “stay a little longer.”</p>
           <Link to="#about">How we host</Link>
         </div>
-        <div className="cameo">
-          <Art name="story1" priority alt="A ladle of tempering spices over a copper pot" />
-          <Emblem />
-        </div>
       </section>
-      <About />
-      <section className="section split dietary">
-        <Art name="story3" alt="An individual place setting" />
-        <div>
-          <Label>At the table</Label>
-          <h2>
-            A place for <em>everyone.</em>
-          </h2>
-          <p>
-            Planning Jain food or dishes without onion and garlic? Give us the number of guests, the
-            ingredients to leave out and which meals they’ll attend.
-          </p>
-          <p>
-            For allergies, speak to us about preparation and shared equipment before settling on the
-            menu. We can discuss what’s feasible for your venue.
-          </p>
-          <Link to="/contact">Discuss dietary needs</Link>
+      <section className="folio notes" id="about">
+        <Label>Aggarwal Caterers</Label>
+        <h2>
+          Who’s coming <em>to dinner?</em>
+        </h2>
+        <div className="columns">
+          <article>
+            <h3>Family favourites</h3>
+            <p>
+              Tell us about the one dish your family looks for at every wedding. We can build a
+              vegetarian menu around it, from the first welcome drink to the final sweet.
+            </p>
+          </article>
+          <article>
+            <h3>Dietary needs</h3>
+            <p>
+              For Jain meals or dishes without onion and garlic, share the ingredients to leave out
+              and how many guests to plan for. Discuss allergies and shared equipment with us before
+              settling on a menu.
+            </p>
+            <Link to="/contact">Talk to us</Link>
+          </article>
+          <article>
+            <h3>The last to sit down</h3>
+            <p>
+              The couple often reach the table long after their guests. Tell us when the photographs
+              finish so we can plan a hot meal for them, too.
+            </p>
+          </article>
         </div>
       </section>
     </>
@@ -104,65 +106,51 @@ const serviceNotes = [
   ],
 ];
 export function Occasions({ booking, full }) {
-  const [i, pick] = useState(0);
   const Heading = full ? 'h1' : 'h2';
-  const select = () => {
-    booking.updateField('eventType', ['Wedding', 'Corporate event', 'House party'][i]);
-    booking.go(0, false);
-  };
   return (
-    <section className="section occasions night" id="services">
-      <div className="scene-print">
-        {showcaseEvents.map((s, j) => (
-          <img
-            key={j}
-            className={i === j ? 'active' : ''}
-            alt=""
-            src={s.image}
-            loading={full ? 'eager' : 'lazy'}
-          />
-        ))}
-        {full && (
-          <Viewport
-            type="decor"
-            className="service-table"
-            settings={{ course: i, angle: i * 0.8, color: ['#ffe6b3', '#9be4de', '#ffe7ea'][i] }}
-          />
-        )}
-        <span>0{i + 1} / 03</span>
-      </div>
-      <div>
-        <Label>Our services</Label>
-        <Heading>
-          The art of <em>hosting.</em>
-        </Heading>
-        {showcaseEvents.map((s, j) => (
-          <button
-            key={s.title}
-            className="service-row"
-            aria-pressed={i === j}
-            onClick={() => pick(j)}
-          >
-            <small>0{j + 1}</small>
-            {s.title}
-            <ArrowRight size={20} />
-          </button>
-        ))}
-        <div className="service-copy" key={i}>
-          <p>{showcaseEvents[i].text}</p>
-          {full && (
-            <>
-              <h3>{serviceNotes[i][0]}</h3>
-              <p>{serviceNotes[i][1]}</p>
-            </>
-          )}
-          <div className="actions">
-            <Link to={['/weddings', '/corporate', '/private'][i]} action={select}>
-              {['Explore weddings', 'Corporate catering', 'Private celebrations'][i]}
-            </Link>
-            {!full && <Link to="/services">All services</Link>}
-          </div>
+    <section className="folio atlas" id="services">
+      <div className="spreadTitle">
+        <div>
+          <Label>Our catering services</Label>
+          <Heading>
+            Choose your <em>occasion.</em>
+          </Heading>
         </div>
+        {full ? (
+          <p>
+            From a family dinner to a wedding that fills the weekend, explore how we plan each
+            table.
+          </p>
+        ) : (
+          <Link to="/services">All services</Link>
+        )}
+      </div>
+      <div className="panels">
+        {showcaseEvents.map(({ title, text, image }, i) => (
+          <article key={title}>
+            <a
+              href={['/weddings', '/corporate', '/private'][i]}
+              onClick={() => {
+                booking.updateField('eventType', ['Wedding', 'Corporate event', 'House party'][i]);
+                booking.go(0, false);
+              }}
+            >
+              <img src={image} loading={full ? 'eager' : 'lazy'} alt="" />
+              <small>0{i + 1}</small>
+              <ArrowUpRight />
+              <div>
+                <strong>{title}</strong>
+                <p>{text}</p>
+              </div>
+            </a>
+            {full && (
+              <div>
+                <h4>{serviceNotes[i][0]}</h4>
+                <p>{serviceNotes[i][1]}</p>
+              </div>
+            )}
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -220,113 +208,86 @@ function WeddingJourney({ booking }) {
         ((el.offsetHeight - el.firstElementChild.offsetHeight) * n) / 4,
     });
   }
-  const [name, , color, caption, copy] = functions[i];
+  const [name, , , caption, copy] = functions[i];
   return (
     <div className={'wedding-tour' + (still ? ' manual' : '')} ref={root}>
-      <section className="ritual night" style={{ '--light': color }}>
-        <div className="ceremony">
-          <SceneFrames
-            index={i}
-            manual={still}
-            frames={functions.map(([name, file]) => [file, name + ' styling concept'])}
-          />
-        </div>
-        <div className="marigolds" aria-hidden="true">
-          {Array.from({ length: 16 }, (_, n) => (
-            <i
-              key={n}
-              style={{
-                left: ((n * 43) % 99) + '%',
-                animationDelay: -n * 1.73 + 's',
-                animationDuration: 7 + (n % 5) + 's',
-              }}
-            />
-          ))}
-        </div>
-        <div className="ritual-copy">
-          <Label>Wedding catering · 0{i + 1} / 05</Label>
-          <div className="scene-caption" key={name}>
-            <Heading>{name}</Heading>
-            <h3>{caption}</h3>
-            <p>{copy}</p>
+      <section className="folio rites">
+        <div className="ceremonies">
+          <Label>Wedding catering</Label>
+          <Heading>
+            Five <em>moments.</em>
+          </Heading>
+          <div>
+            {functions.map(([title, file], j) => (
+              <button
+                key={title}
+                aria-current={i === j ? 'step' : undefined}
+                onClick={() => move(j)}
+              >
+                <span aria-hidden="true">0{j + 1}</span>
+                <Art name={file} />
+                {title}
+              </button>
+            ))}
           </div>
-          <Link
-            to="/plan"
-            action={() => {
-              booking.updateField('eventType', 'Wedding');
-              booking.addPreference(name);
-              booking.go(0, false);
-            }}
-          >
-            Plan your {name}
-          </Link>
-          <Arrows move={(d) => move(i + d)} what="function" first={!i} last={i === 4} />
         </div>
-        <div className="ritual-tabs">
-          {functions.map(([title], j) => (
-            <button key={title} aria-current={i === j ? 'step' : undefined} onClick={() => move(j)}>
-              {title}
-            </button>
-          ))}
-        </div>
+        <div className="ritualStage">
+          <div className="ceremony">
+            <SceneFrames
+              index={i}
+              manual={still}
+              frames={functions.map(([name, file]) => [file, name + ' styling concept'])}
+            />
+          </div>
+          <div className="ritualText">
+            <div key={name}>
+              <h3>{caption}</h3>
+              <p>{copy}</p>
+            </div>
+            <Link
+              to="/plan"
+              action={() => {
+                booking.updateField('eventType', 'Wedding');
+                booking.addPreference(name);
+                booking.go(0, false);
+              }}
+            >
+              Plan your {name}
+            </Link>
+            <Arrows move={(d) => move(i + d)} what="function" first={!i} last={i === 4} />
+          </div>
+        </div>{' '}
       </section>
     </div>
   );
 }
-export function Wedding({ booking, full }) {
-  if (full) return <WeddingJourney booking={booking} />;
-  return (
-    <section className="section split nuptial">
-      <div>
-        <Label>Wedding catering</Label>
-        <h2>
-          Five moments.
-          <br />
-          <em>One wedding.</em>
-        </h2>
-        <p>
-          From marigolds in the morning to a late supper after the pheras, every function calls for
-          a different rhythm. Walk through five ways to feed your guests across the festivities.
-        </p>
-        <Link to="/weddings">Enter the celebration</Link>
-      </div>
-      <div className="cameo">
-        <Art name="story0" alt="A wedding guest in a richly embroidered sari" />
-        <Art name="mood0" />
-      </div>
-    </section>
-  );
+export function Wedding({ booking }) {
+  return <WeddingJourney booking={booking} />;
 }
 export function CounterGuide({ full }) {
   return (
-    <section className="section split counter-guide night">
-      <Art name="story2" alt="Concept for a curved illuminated serving counter" />
+    <section className="folio counterSpread">
       <div>
         <Label>Live food counters</Label>
         <h2>
-          Draw guests <em>closer.</em>
+          Made <em>in front of you.</em>
         </h2>
         <p>
-          There’s a reason people linger at a live counter. They can watch the finishing touches,
+          There’s a reason people linger at a live counter. Guests can watch the finishing touches,
           ask for a little less spice and take the first bite while it’s still hot.
         </p>
         {full && (
-          <>
-            <h3>Planning the floor</h3>
-            <p>
-              Tell us about access to power, ventilation and any restrictions on open flames. Share
-              a venue plan if you have one, including entrances and guest seating.
-            </p>
-            <p>
-              Point out where guests will pause for photographs or speeches. We can discuss counter
-              placement, queues and when to begin serving.
-            </p>
-          </>
+          <p>
+            Share a venue plan with entrances and seating, plus any restrictions on open flames,
+            ventilation and power. We can then discuss queues and when to start serving.
+          </p>
         )}
         <Link to={full ? '/plan' : '/counters'}>
           {full ? 'Enquire about counters' : 'Visit the pavilions'}
         </Link>
       </div>
+      <Art name="story2" alt="Illustrated live food counter" />
+      <Art name="course1" alt="Chaat with yoghurt and chutneys" />
     </section>
   );
 }
@@ -350,24 +311,23 @@ const process = [
 ];
 export function Process() {
   return (
-    <section className="section split process">
-      <div>
-        <Label>Planning together</Label>
-        <h2>
-          From first call <em>to first course.</em>
-        </h2>
+    <section className="folio notes">
+      <div className="spreadTitle">
+        <div>
+          <Label>How it works</Label>
+          <h2>
+            Planning <em>your feast.</em>
+          </h2>
+        </div>
         <Link to="/plan">Start an enquiry</Link>
       </div>
-      <div>
-        {process.map(([title, copy], i) => (
-          <details key={title} name="steps" open={i === 0}>
-            <summary>
-              <small>0{i + 1}</small>
-              {title}
-              <Plus size={18} />
-            </summary>
-            <p>{copy}</p>
-          </details>
+      <div className="columns">
+        {process.map(([title, text], i) => (
+          <article key={title}>
+            <span>0{i + 1}</span>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </article>
         ))}
       </div>
     </section>
@@ -376,55 +336,45 @@ export function Process() {
 export function Contact({ settings, wa, phone, full }) {
   const Heading = full ? 'h1' : 'h2';
   return (
-    <section className="section split contact night">
+    <section className="folio correspondence" style={{ '--hall': 'url(/art/hall0.webp)' }}>
       <div>
+        <Emblem />
         <Label>Contact · {settings.serviceArea}</Label>
         <Heading>
-          Let’s plan <em>your table.</em>
+          Join us <em>at the table.</em>
         </Heading>
         <p>
-          Have a date in mind? Send us your city, the occasion and an approximate guest count. We’ll
-          check availability and talk through the menu.
+          Share your city, occasion and approximate guest count. We’ll check your date and discuss
+          menus and travel to your venue.
         </p>
-        <a href={phone}>
-          <Phone />
-          {settings.businessPhone}
-        </a>
-        <a href={'mailto:' + settings.businessEmail}>
-          <Mail />
-          {settings.businessEmail}
-        </a>
-        <WhatsApp href={wa}>Message on WhatsApp</WhatsApp>
-      </div>
-      <div className="address">
-        <Art name="story3" priority={full} />
-        <div>
-          <Emblem />
-          <h3>{settings.serviceArea}</h3>
-          <p>
-            For larger gatherings beyond our service area, share your venue and guest count so we
-            can check travel arrangements.
-          </p>
-          <Link to="/plan">Send an enquiry</Link>
+        <div className="reach">
+          <a href={phone}>
+            <Phone size={19} />
+            {settings.businessPhone}
+          </a>
+          <a href={'mailto:' + settings.businessEmail}>
+            <Mail size={19} />
+            {settings.businessEmail}
+          </a>
+          <WhatsApp href={wa}>Message on WhatsApp</WhatsApp>
         </div>
+        <Link to="/plan" button>
+          Send an enquiry
+        </Link>
       </div>
     </section>
   );
 }
 export function Closing() {
   return (
-    <section className="finale night">
-      <Art name="hall0" />
-      <Art name="hall1" />
-      <div>
-        <Crest />
-        <h2>
-          Your Celebration <em>Awaits.</em>
-        </h2>
-        <Link to="/plan" button>
-          Plan Your Event
-        </Link>
-      </div>
+    <section className="folio signoff">
+      <Crest />
+      <h2>
+        Let’s set <em>the table.</em>
+      </h2>
+      <Link to="/plan" button>
+        Plan Your Event
+      </Link>
     </section>
   );
 }
@@ -463,89 +413,50 @@ export function Gathering({ booking, privateParty = false }) {
       ];
   const [i, set] = useState(0);
   return (
-    <section className={'gather ' + (privateParty ? 'at-home' : 'at-work')}>
-      <div className="gather-cover">
-        <Art priority name={privateParty ? 'occasion2' : 'occasion1'} />
-        <div>
-          <Label>{privateParty ? 'Private celebrations' : 'Corporate catering'}</Label>
-          <h1>
-            {privateParty ? (
-              <>
-                At home, <em>together.</em>
-              </>
-            ) : (
-              <>
-                At the <em>corporate table.</em>
-              </>
-            )}
-          </h1>
-        </div>
-      </div>
-      <div className="section split">
-        <div>
-          <Label>Choose a gathering</Label>
-          {list.map(([title], j) => (
-            <button
-              key={title}
-              aria-pressed={i === j}
-              onClick={() => set(j)}
-              className="service-row"
-            >
-              {title}
-              <ArrowRight />
-            </button>
-          ))}
-        </div>
-        <div key={i}>
-          <h3>{list[i][0]}</h3>
-          <p>{list[i][1]}</p>
-          <Link
-            to="/plan"
-            action={() => {
-              booking.updateField('eventType', list[i][2] || 'Corporate event');
-              booking.go(0, false);
-            }}
-          >
-            Plan this event
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-export function Craft() {
-  return (
-    <section className="craft section">
-      <Label>Inside the kitchen</Label>
-      <h2>
-        Timing the <em>last touch.</em>
-      </h2>
+    <section className="folio salonPage">
       <div>
-        {[
-          [
-            'story1',
-            'The tempering',
-            'Whole spices bloom quickly in hot ghee or oil. Tell us if your guests prefer a milder finish.',
-          ],
-          [
-            'food4',
-            'The crunch',
-            'A spoonful of chutney changes the texture of papdi in seconds. Consider a small counter where the last ingredients come together as guests arrive.',
-          ],
-          [
-            'food7',
-            'The sweet finish',
-            'For an evening with speeches, plan a pause before warm sweets. Share the running order so dessert can follow the last toast.',
-          ],
-        ].map(([file, title, text]) => (
-          <article key={file}>
-            <Art name={file} />
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </article>
-        ))}
+        <Art
+          key={i}
+          priority
+          name={
+            (privateParty ? ['occasion2', 'course5', 'story3'] : ['occasion1', 'hall0', 'hall1'])[i]
+          }
+        />
+        <small>0{i + 1} / 03 · Styling concept</small>
       </div>
-      <Link to="/menu">Explore culinary ideas</Link>
+      <article>
+        <Label>{privateParty ? 'Private celebrations' : 'Corporate catering'}</Label>
+        <h1>
+          {privateParty ? (
+            <>
+              At home, <em>together.</em>
+            </>
+          ) : (
+            <>
+              The corporate <em>table.</em>
+            </>
+          )}
+        </h1>
+        {list.map(([title, description], j) => (
+          <div key={title}>
+            <button aria-expanded={i === j} onClick={() => set(j)}>
+              {title}
+              <span aria-hidden="true">{i === j ? '−' : '+'}</span>
+            </button>
+            {i === j && <p>{description}</p>}
+          </div>
+        ))}
+        <Link
+          button
+          to="/plan"
+          action={() => {
+            booking.updateField('eventType', list[i][2] || 'Corporate event');
+            booking.go(0, false);
+          }}
+        >
+          Plan this event
+        </Link>
+      </article>
     </section>
   );
 }

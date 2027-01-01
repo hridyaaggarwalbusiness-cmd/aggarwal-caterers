@@ -48,101 +48,100 @@ const kitchen = [
     'Lift the lid and let the first cloud of steam clear. A gentle turn with a broad spoon keeps the long grains of rice intact.',
   ],
 ];
-const table = [
-  [
-    'The first to arrive.',
-    'Who will arrive before the rest of the family? A cool drink and a seat in the shade can mean a great deal after a long journey.',
-  ],
-  [
-    'A seat for everyone.',
-    'Leave a clear path from the mandap to the dining area. Keep a few tables close to the counters for guests who find it difficult to stand.',
-  ],
-  [
-    'The last to sit down.',
-    'The couple often reach the table long after their guests. Tell us when the photographs finish so we can plan a hot meal for them, too.',
-  ],
-];
-function Sequence({ dining = false }) {
-  const { index, track, swipe, arrows, manual, clock } = useTrack(2);
-  const [title, copy] = (dining ? table : kitchen)[index];
+export function Kitchen() {
+  const { index, track, manual, swipe, arrows, move } = useTrack(2);
+  const frames = [
+    ['storyboard0', 'Seasoning a copper pan'],
+    ['storyboard1', 'Spices sizzling in hot ghee'],
+    ['storyboard2', 'Freshly steamed rice'],
+  ];
   return (
-    <section {...track} className={'reel ' + (dining ? 'dining' : 'kitchen')}>
-      <div className="film night" {...swipe}>
-        {dining ? (
-          <img
-            className="tablescape"
-            loading="lazy"
-            src="/art/hall0.webp"
-            alt="A long flower-lined wedding table"
-          />
-        ) : (
-          <>
-            <SceneFrames
-              index={index}
-              manual={manual}
-              frames={[
-                ['storyboard0', 'Seasoning a copper pan'],
-                ['storyboard1', 'Spices sizzling in hot ghee'],
-                ['storyboard2', 'Freshly steamed rice'],
-              ]}
-            />
-            {!manual && (
-              <Viewport type="reflection" className="reflection" clock={clock} settings={{}} />
-            )}
-          </>
-        )}
-        <div className="film-copy">
-          <Label>
-            {dining ? 'At the table' : 'Kitchen illustrations'} · 0{index + 1} / 03
-          </Label>
-          <div key={title} className="scene-caption">
-            <h2>{title}</h2>
-            <p>{copy}</p>
+    <section className="kitchen" {...track}>
+      <div className="folio chef" {...swipe}>
+        <div className="chefShot">
+          <SceneFrames index={index} manual={manual} frames={frames} />
+        </div>
+        <div className="chefText">
+          <Label>Kitchen notes · 0{index + 1} / 03</Label>
+          <h2>{kitchen[index][0]}</h2>
+          <p>{kitchen[index][1]}</p>
+          <div className="contactSheet">
+            {frames.map(([file, title], i) => (
+              <button key={file} aria-pressed={index === i} onClick={() => move(i - index)}>
+                <img loading="lazy" src={'/art/' + file + '.webp'} alt={title} />
+              </button>
+            ))}
           </div>
-          <Arrows {...arrows} what={dining ? 'place setting' : 'kitchen scene'} />
+          <Arrows {...arrows} what="kitchen scene" />
         </div>
       </div>
     </section>
   );
 }
-export function Kitchen() {
-  return <Sequence />;
-}
-export function Dining() {
-  return <Sequence dining />;
-}
-
 const studies = [displays[0], displays[4], displays[1], displays[3], displays[5], displays[2]];
 export function Tasting({ booking }) {
   const { index, track, clock, manual, swipe, arrows, move } = useTrack(studies.length - 1);
   const [name, description, id] = studies[index];
   const [angle, rotate] = useState(0);
   return (
-    <section className="reel tasting" {...track}>
-      <div className="film" {...swipe}>
-        <Viewport
-          type="explorer"
-          clock={clock}
-          settings={{
-            showcase: true,
-            position: index,
-            follow: !manual,
-            angle,
-            total: studies.length,
-            textures: studies.map((row) => row[2]),
-          }}
-          onPick={(delta) => (delta ? move(delta) : rotate((n) => n + 1))}
-        >
-          <div className="alternate">
-            <img
-              style={{ transform: 'rotate(' + angle * 90 + 'deg)' }}
-              loading="lazy"
-              alt={name}
-              src={'/art/food' + id + '.webp'}
-            />
+    <section className="tasting" {...track}>
+      <div className="folio plates" {...swipe}>
+        <div className="platePhoto">
+          {!angle ? (
+            <div className="courseSlides">
+              {studies.map(([title], i) => (
+                <img
+                  key={title}
+                  src={'/art/course' + i + '.webp'}
+                  alt={title}
+                  aria-hidden={index !== i}
+                  loading="lazy"
+                />
+              ))}
+            </div>
+          ) : (
+            <>
+              <Viewport
+                type="explorer"
+                clock={clock}
+                settings={{
+                  showcase: true,
+                  position: index,
+                  follow: !manual,
+                  angle,
+                  total: studies.length,
+                  textures: studies.map((row) => row[2]),
+                }}
+                onPick={(delta) => (delta ? move(delta) : rotate((n) => n + 1))}
+              >
+                <div className="alternate">
+                  <img
+                    style={{ transform: 'rotate(' + angle * 90 + 'deg)' }}
+                    loading="lazy"
+                    alt={name}
+                    src={'/art/food' + id + '.webp'}
+                  />
+                </div>
+              </Viewport>
+              <button className="photoReturn" onClick={() => rotate(0)}>
+                View illustration
+              </button>
+            </>
+          )}
+        </div>
+        <div className="plateInfo">
+          <div className="contactSheet">
+            {studies.map(([title], i) => (
+              <button
+                key={title}
+                aria-pressed={index === i}
+                aria-label={'Taste ' + title}
+                onClick={() => move(i - index)}
+              >
+                <img loading="lazy" alt="" src={'/art/course' + i + '.webp'} />
+              </button>
+            ))}
           </div>
-        </Viewport>
-        <div className="film-copy">
           <Label>Menu ideas · 0{index + 1} / 06</Label>
           <h2>{name}</h2>
           <p>{description}</p>
@@ -162,28 +161,6 @@ export function Tasting({ booking }) {
             Ask about {name}
           </button>
         </div>
-      </div>
-    </section>
-  );
-}
-export function Service() {
-  return (
-    <section className="film service-still night">
-      <img
-        loading="lazy"
-        src="/art/storyboard3.webp"
-        alt="Illustration of chaat being served at a wedding"
-      />
-      <div className="film-copy">
-        <Label>Service illustration</Label>
-        <h2>One plate, two ways.</h2>
-        <p>
-          Extra imli for one guest, no green chutney for the next. At a chaat counter, half the
-          pleasure is in asking for it just the way you like it.
-        </p>
-        <a href="/counters" className="btn">
-          Visit the counters
-        </a>
       </div>
     </section>
   );

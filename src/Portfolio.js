@@ -3,37 +3,6 @@ import { Expand } from 'lucide-react';
 import { Viewport, useSceneClock } from './Viewport';
 import { Label, Arrows, Modal, useSwipe, reduced } from './ui';
 
-export function About() {
-  return (
-    <section id="about" className="section split about">
-      <div className="portrait">
-        <img
-          loading="lazy"
-          alt="Fresh herbs scattered over a steaming brass handi"
-          src="/art/occasion3.webp"
-        />
-        <img loading="lazy" alt="" src="/art/food1.webp" />
-      </div>
-      <div>
-        <Label>Our Story</Label>
-        <h2>
-          Hospitality in
-          <br />
-          <em>every detail.</em>
-        </h2>
-        <p>
-          At Aggarwal Caterers, we start with the people around your table. A family’s food
-          traditions, a guest’s dietary needs, the moment the wedding party arrives — each shapes
-          what we serve and when.
-        </p>
-        <p>
-          From the first tasting to the last guest, we plan the menu, live counters and service
-          together with you.
-        </p>
-      </div>
-    </section>
-  );
-}
 const inspiration = [
   { url: '/art/buffet.webp', title: 'Banquet service', category: 'Tables' },
   { url: '/art/occasion0.webp', title: 'Wedding flowers', category: 'Occasions' },
@@ -103,6 +72,7 @@ export function Gallery({ images, standalone }) {
       category: i === 2 ? 'Food' : i % 3 === 0 ? 'Tables' : 'Occasions',
     })),
   ];
+  const [tour, setTour] = useState(false);
   const [filter, setFilter] = useState('All');
   const [index, setIndex] = useState(null);
   const [failed, setFailed] = useState([]);
@@ -122,42 +92,56 @@ export function Gallery({ images, standalone }) {
   const move = (d) => setIndex((i) => (i + items.length + d) % items.length);
   const swipe = useSwipe(move);
   return (
-    <section id="gallery" className="section gallery">
-      <div className="gallery-heading" style={{ '--gallery-cover': "url('/art/hall0.webp')" }}>
-        <Label>Gallery</Label>
-        <Heading>
-          The celebration <em>album.</em>
-        </Heading>
-        <p>
-          {hasPhotos
-            ? 'Event photographs and illustrations from the kitchen to the wedding table.'
-            : 'Illustrations of the food, flowers and table settings that can shape your celebration.'}
-        </p>
-        {standalone && (
-          <a href="#grid" className="link">
-            View collection <Expand size={15} />
-          </a>
-        )}
+    <section id="gallery" className="folio album">
+      <div className="spreadTitle">
+        <div>
+          <Label>Gallery</Label>
+          <Heading>
+            The <em>album.</em>
+          </Heading>
+        </div>
+        <div>
+          <p>
+            {hasPhotos
+              ? 'Event photographs and illustrated concepts.'
+              : 'Illustrated ideas for your celebration.'}
+          </p>
+          {standalone && (
+            <button
+              className="link"
+              aria-pressed={tour}
+              onClick={() => {
+                setFilter('All');
+                setTour(!tour);
+              }}
+            >
+              {tour ? 'Close 3D tour' : 'Take a 3D tour'} <Expand size={16} />
+            </button>
+          )}
+        </div>
       </div>
-      {standalone && filter === 'All' && (
+      {tour && filter === 'All' && (
         <Exhibition
           items={collection.slice(inspiration.length)}
           open={(photo) => setIndex(items.indexOf(photo))}
         />
       )}
-      <div id="grid" className="filters">
+      <div id="grid" className="albumTabs">
         {categories.map((c) => (
           <button
             key={c}
             aria-pressed={categories.includes(filter) ? filter === c : c === 'All'}
-            onClick={() => setFilter(c)}
+            onClick={() => {
+              setTour(false);
+              setFilter(c);
+            }}
           >
             {c}
           </button>
         ))}
       </div>
-      <div className="mosaic">
-        {(standalone ? items : items.slice(0, 4)).map((image, i) => (
+      <div className="prints">
+        {(standalone ? items : items.slice(0, 5)).map((image, i) => (
           <button key={image.url + image.title + i} onClick={() => setIndex(i)}>
             <img
               src={image.url}
