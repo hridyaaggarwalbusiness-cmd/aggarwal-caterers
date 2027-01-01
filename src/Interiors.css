@@ -136,7 +136,7 @@
   background: var(--cream);
   color: var(--pine);
 }
-.site :is(.chef, .plates, .rites).folio {
+.site :is(.chef, .rites).folio {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -147,38 +147,26 @@
   gap: 6vw;
   padding-block: calc(40px + 6svh) 5svh;
 }
-.site .plates.folio,
 .site .correspondence,
 .site .signoff,
 .site .album {
   background: var(--pine);
   color: var(--cream);
 }
-.site :is(.plates, .correspondence, .signoff, .album, .memoir, .host).folio :is(.label, .link, em) {
+.site :is(.correspondence, .signoff, .album, .memoir, .host).folio :is(.label, .link, em) {
   color: var(--gold);
 }
-.site :is(.plates, .correspondence, .album, .memoir, .host).folio p {
+.site :is(.correspondence, .album, .memoir, .host).folio p {
   color: #fff6e1df;
 }
-.site .platePhoto {
-  width: min(41vw, 74svh);
-  aspect-ratio: 1;
-  justify-self: center;
-  position: relative;
-  outline: 1px solid #e8ca8899;
-  outline-offset: 10px;
-  background: #122920;
-}
-.site :is(.platePhoto, .dishImage) > img {
+.site :is(.dishImage) > img {
   height: 100%;
   object-fit: cover;
 }
-.site .platePhoto .alternate img,
 .site .dishImage .alternate img {
   height: 100%;
   object-fit: contain;
 }
-.site .platePhoto .photoReturn,
 .site .dishImage button {
   position: absolute;
   bottom: 18px;
@@ -211,21 +199,6 @@
 .site .contactSheet button:is(:hover, [aria-pressed='true']) {
   outline: 1px solid #cd9554;
   opacity: 1;
-}
-.site .plateInfo .contactSheet {
-  margin: 0 0 5svh;
-}
-.site .plateInfo .contactSheet button {
-  border-radius: 50%;
-}
-.site .plateInfo .taste-controls {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin: 26px 0;
-}
-.site .plateInfo .taste-controls button {
-  margin: 0;
 }
 .site .chef.folio {
   grid-template-columns: 56% 1fr;
@@ -575,7 +548,7 @@
   position: relative;
   background: #2d1712;
 }
-.site :is(.dishImage, .platePhoto) .viewport {
+.site :is(.dishImage) .viewport {
   position: absolute;
   inset: 0;
   height: 100%;
@@ -859,9 +832,6 @@
   .site .eventPicks img {
     width: 34px;
   }
-  .site .plateInfo .taste-controls {
-    gap: 12px;
-  }
   .site .ritualText {
     padding-inline: 20px;
   }
@@ -927,7 +897,7 @@
     margin-top: 10px;
     font-size: 14px;
   }
-  .site :is(.chef, .plates, .rites).folio {
+  .site :is(.chef, .rites).folio {
     grid-template-columns: 100%;
     grid-template-rows: auto auto;
     gap: 24px;
@@ -935,29 +905,8 @@
     min-height: 690px;
     align-content: center;
   }
-  .site .platePhoto {
-    width: min(36svh, 78vw);
-    outline-offset: 5px;
-  }
-  .site .plateInfo .contactSheet {
-    margin: 0 auto 15px;
-    justify-content: space-between;
-    max-width: 390px;
-  }
-  .site .plateInfo .taste-controls {
-    margin: 12px 0;
-    justify-content: space-between;
-  }
-  .site .plateInfo .btn {
-    min-height: 46px;
-    padding-inline: 16px;
-  }
-  .site .plateInfo p,
   .site .chefText p {
     min-height: 63px;
-  }
-  .site .plateInfo h2 {
-    font-size: clamp(32px, 9vw, 46px);
   }
   .site .chefShot {
     height: 40svh;
@@ -1209,12 +1158,6 @@
   }
 }
 @media (max-height: 740px) and (max-width: 740px) {
-  .site .platePhoto {
-    width: 28svh;
-  }
-  .site .plateInfo .contactSheet {
-    max-width: 274px;
-  }
   .site .chefShot {
     height: 33svh;
   }
@@ -1226,7 +1169,7 @@
   }
 }
 @media (max-height: 640px) {
-  .site :is(.chef, .plates, .rites).folio {
+  .site :is(.chef, .rites).folio {
     height: auto;
     min-height: 655px;
   }
@@ -1238,23 +1181,6 @@
   .site .chefShot {
     min-height: 410px;
   }
-}
-.site .tasting .plateInfo .btn {
-  background: #f3ce93;
-  color: #34170e;
-}
-.site .courseSlides,
-.site .courseSlides img {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-}
-.site .courseSlides img {
-  opacity: 0;
-  transition: opacity 0.55s ease;
-}
-.site .courseSlides img[aria-hidden='false'] {
-  opacity: 1;
 }
 .site .tour.journal .journalActions {
   display: flex;
@@ -1385,10 +1311,6 @@
   .site .rites.folio {
     padding-bottom: 64px;
   }
-  .site .plateInfo .btn {
-    margin-right: 40px;
-    font-size: 14px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .site .folio * {
@@ -1396,8 +1318,7 @@
   }
 }
 .site .draftImage,
-.site .dishImage,
-.site .platePhoto {
+.site .dishImage {
   overflow: hidden;
 }
 .site .draftImage .alternate img {
@@ -1406,10 +1327,6 @@
   aspect-ratio: auto;
   border-radius: 0;
 }
-.site .folio .plates .viewport {
-  width: 100%;
-}
-.site .platePhoto .alternate img,
 .site .dishImage .alternate img {
   width: 78%;
   height: auto;
@@ -1449,18 +1366,10 @@
   .site .ritualText .link {
     font-size: 12px;
   }
-  .site .plateInfo .btn {
-    padding-inline: 9px;
-    font-size: 13px;
-  }
 }
-.site .platePhoto .photoReturn,
 .site .dishImage:has(.viewport) button {
   bottom: auto;
   top: 12px;
   padding: 8px 16px;
   font-size: 13px;
-}
-.site .tasting .plateInfo .btn:hover {
-  background: #fff3de;
 }

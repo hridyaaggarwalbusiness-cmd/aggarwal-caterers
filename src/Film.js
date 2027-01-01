@@ -1,3 +1,5 @@
+import { SaveDish, dishArt, savedDishes } from './Shortlist';
+import { ArrowUpRight, Rotate3D } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useSceneClock, Viewport, SceneFrames } from './Viewport';
 import { Arrows, Label, reduced, useSwipe } from './ui';
@@ -6,7 +8,12 @@ import { displays } from './Journey';
 function useTrack(last) {
   const ref = useRef();
   const [index, set] = useState(0);
-  const [manual] = useState(() => reduced() || window.matchMedia?.('(max-height: 580px)').matches);
+  const [manual] = useState(
+    () =>
+      window.location.pathname === '/' ||
+      reduced() ||
+      window.matchMedia?.('(max-height: 700px), (max-width: 740px)').matches,
+  );
   const clock = useSceneClock(ref, last, set, !manual);
   function move(delta) {
     const next = Math.min(last, Math.max(0, index + delta));
@@ -80,85 +87,115 @@ export function Kitchen() {
 }
 const studies = [displays[0], displays[4], displays[1], displays[3], displays[5], displays[2]];
 export function Tasting({ booking }) {
-  const { index, track, clock, manual, swipe, arrows, move } = useTrack(studies.length - 1);
-  const [name, description, id] = studies[index];
+  const [index, set] = useState(0);
   const [angle, rotate] = useState(0);
+  const [name, description, id] = studies[index];
+  const count = studies.length;
+  const partner = [3, 4, 0, 2, 5, 4][index];
+  const move = (d) => {
+    set((i) => (i + d + count) % count);
+    rotate(0);
+  };
+  const swipe = useSwipe(move);
+  const saved = savedDishes(booking);
   return (
-    <section className="tasting" {...track}>
-      <div className="folio plates" {...swipe}>
-        <div className="platePhoto">
-          {!angle ? (
-            <div className="courseSlides">
-              {studies.map(([title], i) => (
-                <img
-                  key={title}
-                  src={'/art/course' + i + '.webp'}
-                  alt={title}
-                  aria-hidden={index !== i}
-                  loading="lazy"
-                />
-              ))}
-            </div>
-          ) : (
-            <>
+    <section id="tasting" className="salonTasting" aria-label="Tasting room" {...swipe}>
+      <div className="salonHead">
+        <div>
+          <Label>Menu ideas</Label>
+          <h2>
+            The tasting <em>room.</em>
+          </h2>
+        </div>
+        <a href="/menu">
+          Full menu <ArrowUpRight size={18} />
+        </a>
+      </div>
+      <div className="tastingLayout">
+        <div className="courseIndex">
+          {studies.map(([title, , image], i) => (
+            <button
+              key={title}
+              aria-label={'Taste ' + title}
+              aria-pressed={i === index}
+              onClick={() => move(i - index)}
+            >
+              <small>0{i + 1}</small>
+              <img src={dishArt(image)} loading="lazy" alt="" />
+              <span>{title}</span>
+              {saved.includes(title) && <b aria-hidden="true">♥</b>}
+            </button>
+          ))}
+        </div>
+        <div className="plating">
+          <div className="platingFrame">
+            {angle ? (
               <Viewport
                 type="explorer"
-                clock={clock}
                 settings={{
                   showcase: true,
                   position: index,
-                  follow: !manual,
                   angle,
-                  total: studies.length,
-                  textures: studies.map((row) => row[2]),
+                  total: count,
+                  textures: studies.map((d) => d[2]),
                 }}
                 onPick={(delta) => (delta ? move(delta) : rotate((n) => n + 1))}
               >
                 <div className="alternate">
                   <img
                     style={{ transform: 'rotate(' + angle * 90 + 'deg)' }}
-                    loading="lazy"
                     alt={name}
                     src={'/art/food' + id + '.webp'}
                   />
                 </div>
               </Viewport>
-              <button className="photoReturn" onClick={() => rotate(0)}>
-                View illustration
-              </button>
-            </>
+            ) : (
+              studies.map(([title, , image], i) => (
+                <img
+                  key={title}
+                  aria-hidden={i !== index}
+                  alt={title}
+                  src={dishArt(image)}
+                  loading="lazy"
+                />
+              ))
+            )}
+          </div>
+          {angle > 0 && (
+            <button className="exitModel" onClick={() => rotate(0)}>
+              View illustration
+            </button>
           )}
         </div>
-        <div className="plateInfo">
-          <div className="contactSheet">
-            {studies.map(([title], i) => (
-              <button
-                key={title}
-                aria-pressed={index === i}
-                aria-label={'Taste ' + title}
-                onClick={() => move(i - index)}
-              >
-                <img loading="lazy" alt="" src={'/art/course' + i + '.webp'} />
-              </button>
-            ))}
+        <div className="tastingDetails">
+          <div className="plateCounter">
+            <span>0{index + 1} ／ 06</span>
+            <Arrows move={move} what="tasting" />
           </div>
-          <Label>Menu ideas · 0{index + 1} / 06</Label>
-          <h2>{name}</h2>
-          <p>{description}</p>
-          <div className="taste-controls">
-            <Arrows {...arrows} what="tasting" />
-            <button className="link" onClick={() => rotate((n) => n + 1)}>
-              Rotate dish ↻
+          <div aria-live="polite" key={name}>
+            <h3>{name}</h3>
+            <p>{description}</p>
+          </div>
+          <div className="serving">
+            <small>Pair with</small>
+            <button onClick={() => move(partner - index)}>
+              {studies[partner][0]} <ArrowUpRight size={16} />
+            </button>
+          </div>
+          <div className="tasteTools">
+            <SaveDish name={name} booking={booking} />
+            <button onClick={() => rotate((n) => n + 1)}>
+              <Rotate3D size={18} /> Rotate dish ↻
             </button>
           </div>
           <button
-            className="btn"
+            className="askCourse"
             onClick={() => {
               booking.addPreference('Ask about ' + name);
               booking.go(0);
             }}
           >
-            Ask about {name}
+            Ask about {name} <ArrowUpRight size={17} />
           </button>
         </div>
       </div>

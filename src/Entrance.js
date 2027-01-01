@@ -1,3 +1,4 @@
+import { Shortlist } from './Shortlist';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Phone, Menu, ArrowRight, ChevronDown } from 'lucide-react';
 import { Brand, Crest, Modal } from './ui';
@@ -60,7 +61,7 @@ export function Arrival({ skip }) {
   );
 }
 
-export function Header({ settings, phone, page }) {
+export function Header({ settings, phone, page, booking, wa }) {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -98,6 +99,7 @@ export function Header({ settings, phone, page }) {
             ),
           )}
         </nav>
+        <Shortlist booking={booking} wa={wa} />
         <a href="/plan" className="plan">
           Plan Your Event
           <ArrowUpRight size={17} />

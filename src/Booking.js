@@ -1,6 +1,7 @@
+import { SelectedNote } from './Shortlist';
 import { useState, useMemo, useEffect } from 'react';
 import { createCateringInquiry } from './firebase';
-import { eventTypes, getDishItems, NONE_MENU_ID } from './content';
+import { moods, eventTypes, getDishItems, NONE_MENU_ID } from './content';
 import { ArrowRight, ArrowLeft, Check, Phone } from 'lucide-react';
 import { Modal, Label, WhatsApp } from './ui';
 import { Viewport } from './Viewport';
@@ -74,14 +75,6 @@ function today() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
-const moods = [
-  ['Royal Indian', 'occasion0', '#ffcf7c'],
-  ['Contemporary luxury', 'mood3', '#edd6b1'],
-  ['Traditional elegance', 'mood1', '#86e1ac'],
-  ['Minimal sophistication', 'occasion1', '#d9ecff'],
-  ['Modern illuminated', 'mood2', '#b9acdf'],
-  ['Floral celebration', 'mood0', '#ffb7b0'],
-];
 const ceremonies = ['Haldi', 'Mehendi', 'Sangeet', 'Wedding', 'Reception'];
 export function useBooking(menus) {
   const [form, setForm] = useState(() => {
@@ -110,8 +103,13 @@ export function useBooking(menus) {
   // Auto-save form draft to localStorage so a refresh doesn't lose progress
   useEffect(() => {
     if (submittedInquiry) return;
-    const timeout = setTimeout(() => saveDraft(form), 400);
-    return () => clearTimeout(timeout);
+    const persist = () => saveDraft(form);
+    const timeout = setTimeout(persist, 400);
+    window.addEventListener('pagehide', persist);
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener('pagehide', persist);
+    };
   }, [form, submittedInquiry]);
 
   const activeMenu = useMemo(
@@ -240,7 +238,11 @@ export function useBooking(menus) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (isSubmitting || !validateForm(step)) return;
+    if (isSubmitting) return;
+    if (!validateForm(step)) {
+      requestAnimationFrame(() => event.target.querySelector('[aria-invalid="true"]')?.focus());
+      return;
+    }
     if (step < 4) return go(step + 1);
 
     setIsSubmitting(true);
@@ -289,6 +291,10 @@ export function useBooking(menus) {
       );
   }
   return {
+    selectMood(title) {
+      const other = form.preferences.filter((pref) => !moods.some(([name]) => name === pref));
+      updateField('preferences', form.preferences.includes(title) ? other : [...other, title]);
+    },
     addPreference(value) {
       setSubmittedInquiry(null);
       setForm((current) => ({
@@ -368,7 +374,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
         form.preferences.includes('Ask about ' + name) || form.selectedItems.includes(name),
     )
     .map((row) => row[2]);
-  const live = form.preferences.includes('Live counters') || featured.length > 0;
+  const live = form.preferences.includes('Live counters');
   const summary = [
     form.eventType,
     form.guests && form.guests + ' guests',
@@ -438,7 +444,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
               settings={{
                 angle: event * 0.41 + Math.min(1, Number(form.guests) / 900) * 0.36 + step * 0.14,
                 color: mood?.[2] || colors[event],
-                live: live || Boolean(activeMenu),
+                live: live || featured.length > 0 || Boolean(activeMenu),
                 textures: featured,
                 corporate: event === 3,
                 dessert: form.preferences.includes('Desserts'),
@@ -503,7 +509,21 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
             <ol>
               {['Occasion', 'Mood', 'Menu', 'Details', 'Review'].map((t, i) => (
                 <li key={t} aria-current={step === i ? 'step' : undefined}>
-                  <span>0{i + 1}</span> {t}
+                  {i < step ? (
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      aria-label={'Edit ' + t}
+                      onClick={() => go(i)}
+                    >
+                      <span>0{i + 1}</span>
+                      {t}
+                    </button>
+                  ) : (
+                    <>
+                      <span>0{i + 1}</span> {t}
+                    </>
+                  )}
                 </li>
               ))}
             </ol>
@@ -519,6 +539,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                   ][step]
                 }
               </legend>
+              {step < 2 && <SelectedNote booking={booking} />}
               <div className="form-grid">
                 {step === 0 && (
                   <>
@@ -581,15 +602,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                         type="button"
                         className="mood"
                         aria-pressed={mood?.[0] === title}
-                        onClick={() => {
-                          const other = form.preferences.filter(
-                            (pref) => !moods.some((m) => m[0] === pref),
-                          );
-                          updateField(
-                            'preferences',
-                            mood?.[0] === title ? other : [...other, title],
-                          );
-                        }}
+                        onClick={() => booking.selectMood(title)}
                       >
                         <img src={'/art/' + id + '.webp'} alt="" />
                         {title}

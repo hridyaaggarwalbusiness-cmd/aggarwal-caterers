@@ -1,3 +1,4 @@
+import { moods } from './content';
 import { useRef, useState } from 'react';
 import { Expand } from 'lucide-react';
 import { Viewport, useSceneClock } from './Viewport';
@@ -54,7 +55,7 @@ function Exhibition({ items, open }) {
     </div>
   );
 }
-export function Gallery({ images, standalone }) {
+export function Gallery({ images, standalone, booking }) {
   const Heading = standalone ? 'h1' : 'h2';
   const collection = [
     ...inspiration,
@@ -74,7 +75,7 @@ export function Gallery({ images, standalone }) {
   ];
   const [tour, setTour] = useState(false);
   const [filter, setFilter] = useState('All');
-  const [index, setIndex] = useState(null);
+  const [selected, setSelected] = useState(null);
   const [failed, setFailed] = useState([]);
   const all = [
     ...images
@@ -88,8 +89,14 @@ export function Gallery({ images, standalone }) {
     filter === 'All' || !categories.includes(filter)
       ? all
       : all.filter((i) => i.category === filter);
+  // New event photographs can arrive while a concept is open.
+  const index = selected
+    ? items.findIndex((photo) => photo.url === selected.url && photo.title === selected.title)
+    : -1;
   const item = items[index];
-  const move = (d) => setIndex((i) => (i + items.length + d) % items.length);
+  const look = moods.find(([, file]) => item?.url === '/art/' + file + '.webp');
+  const chosen = look && booking.form.preferences.includes(look[0]);
+  const move = (d) => setSelected(items[(index + items.length + d) % items.length]);
   const swipe = useSwipe(move);
   return (
     <section id="gallery" className="folio album">
@@ -121,10 +128,7 @@ export function Gallery({ images, standalone }) {
         </div>
       </div>
       {tour && filter === 'All' && (
-        <Exhibition
-          items={collection.slice(inspiration.length)}
-          open={(photo) => setIndex(items.indexOf(photo))}
-        />
+        <Exhibition items={collection.slice(inspiration.length)} open={setSelected} />
       )}
       <div id="grid" className="albumTabs">
         {categories.map((c) => (
@@ -142,7 +146,7 @@ export function Gallery({ images, standalone }) {
       </div>
       <div className="prints">
         {(standalone ? items : items.slice(0, 5)).map((image, i) => (
-          <button key={image.url + image.title + i} onClick={() => setIndex(i)}>
+          <button key={image.url + image.title + i} onClick={() => setSelected(image)}>
             <img
               src={image.url}
               loading="lazy"
@@ -163,14 +167,42 @@ export function Gallery({ images, standalone }) {
         </a>
       )}
       {item && (
-        <Modal className="lightbox" title="Gallery" close={() => setIndex(null)} {...swipe}>
+        <Modal
+          className="lightbox lookbook"
+          title="Gallery"
+          close={() => setSelected(null)}
+          {...swipe}
+        >
           <img key={item.url} src={item.url} alt={item.title || 'Catering gallery'} />
-          <div>
-            <span>
-              {item.title} {item.caption} {item.category !== 'Gallery' && ' · Concept image'}
-            </span>
+          <section className="lookInfo">
+            <Label>
+              {item.category === 'Gallery' ? 'Event photograph' : 'Illustrated concept'} ·{' '}
+              {index + 1} / {items.length}
+            </Label>
+            <h3>{item.title || item.caption || 'Celebration'}</h3>
+            {item.title && item.caption && <p>{item.caption}</p>}
+            {look && (
+              <>
+                <p>
+                  Choose this look as a starting point for your event. You can change it in the
+                  planner.
+                </p>
+                <button
+                  className="keepDish"
+                  aria-pressed={chosen}
+                  onClick={() => booking.selectMood(look[0])}
+                >
+                  {chosen ? '✓ Look selected' : 'Use this look'}
+                </button>
+                {chosen && (
+                  <a href="/plan" className="link" onClick={() => booking.go(0, false)}>
+                    Continue planning ↗
+                  </a>
+                )}
+              </>
+            )}
             {items.length > 1 && <Arrows move={move} what="image" />}
-          </div>
+          </section>
         </Modal>
       )}
     </section>

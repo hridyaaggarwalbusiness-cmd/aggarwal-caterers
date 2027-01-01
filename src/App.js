@@ -34,6 +34,7 @@ import './Lake.css';
 import './Film.css';
 import './Atelier.css';
 import './Interiors.css';
+import './Signature.css';
 
 const AdminApp = lazy(() => import('./AdminApp'));
 const paths = [...links, ...destinations];
@@ -127,7 +128,7 @@ function PublicSite() {
   }
   const menu = <Menus {...props} />,
     plan = <Invitation {...props} />,
-    portfolio = <Gallery images={gallery} standalone={page === '/gallery'} />;
+    portfolio = <Gallery booking={booking} images={gallery} standalone={page === '/gallery'} />;
   const feedback = (
     <ReviewSystem
       reviews={reviews}
@@ -167,6 +168,21 @@ function PublicSite() {
     '/': (
       <>
         <Journey {...props} />
+        <nav className="chapterBar" aria-label="Explore the celebration">
+          {[
+            ['services', 'Occasions'],
+            ['tasting', 'Tasting room'],
+            ['menus', 'Menu book'],
+            ['ceremonies', 'Weddings'],
+            ['gallery', 'Gallery'],
+            ['inquiry', 'Enquire'],
+          ].map(([id, title], i) => (
+            <a key={id} href={'#' + id}>
+              <span>0{i + 1}</span>
+              {title}
+            </a>
+          ))}
+        </nav>
         <Occasions {...props} />
         <Tasting {...props} />
         {menu}
@@ -257,7 +273,7 @@ function PublicSite() {
       onClick={navigate}
     >
       {intro && <Arrival skip={skip} />}
-      <Header {...{ settings, phone, page }} />
+      <Header {...{ settings, phone, page, booking, wa }} />
       <main key={page}>{pages[page] || pages['/']}</main>
       <DishDialog booking={booking} />
       {!home && page !== '/contact' && page !== '/plan' && <Closing />}

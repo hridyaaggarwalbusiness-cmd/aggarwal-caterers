@@ -1,3 +1,5 @@
+import { dishArt, savedDishes } from './Shortlist';
+import { displays } from './Journey';
 import { useRef, useState } from 'react';
 import { ArrowUpRight, Phone, Mail } from 'lucide-react';
 import { Label, WhatsApp, Crest, reduced, Arrows } from './ui';
@@ -196,7 +198,12 @@ function WeddingJourney({ booking }) {
   const Heading = window.location.pathname.startsWith('/weddings') ? 'h1' : 'h2';
   const root = useRef();
   const [i, set] = useState(0);
-  const [still] = useState(() => reduced() || window.matchMedia?.('(max-height: 640px)').matches);
+  const [still] = useState(
+    () =>
+      Heading === 'h2' ||
+      reduced() ||
+      window.matchMedia?.('(max-height: 700px), (max-width: 740px)').matches,
+  );
   useSceneClock(root, 4, set, !still);
   function move(n) {
     if (still) return set(n);
@@ -209,8 +216,17 @@ function WeddingJourney({ booking }) {
     });
   }
   const [name, , , caption, copy] = functions[i];
+  const pairing = [
+    [4, 5],
+    [1, 0],
+    [4, 2],
+    [0, 3],
+    [1, 5],
+  ][i].map((idx) => displays[idx]);
+  const saved = savedDishes(booking);
+  const complete = pairing.every(([title]) => saved.includes(title));
   return (
-    <div className={'wedding-tour' + (still ? ' manual' : '')} ref={root}>
+    <div id="ceremonies" className={'wedding-tour' + (still ? ' manual' : '')} ref={root}>
       <section className="folio rites">
         <div className="ceremonies">
           <Label>Wedding catering</Label>
@@ -256,7 +272,24 @@ function WeddingJourney({ booking }) {
             </Link>
             <Arrows move={(d) => move(i + d)} what="function" first={!i} last={i === 4} />
           </div>
-        </div>{' '}
+        </div>
+        <div className="pairing">
+          <small>Menu idea for {name}</small>
+          <div>
+            {pairing.map(([title, , id]) => (
+              <img key={title} src={dishArt(id)} alt="" loading="lazy" />
+            ))}
+            <span>{pairing.map(([title]) => title).join(' & ')}</span>
+          </div>
+          <button
+            disabled={complete}
+            onClick={() =>
+              pairing.forEach(([title]) => booking.addPreference('Ask about ' + title))
+            }
+          >
+            {complete ? '✓ Both dishes saved' : '+ Save pairing'}
+          </button>
+        </div>
       </section>
     </div>
   );
