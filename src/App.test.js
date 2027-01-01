@@ -19,6 +19,8 @@ jest.mock('./firebase', () => ({
 
 beforeEach(() => {
   localStorage.clear();
+  window.scrollTo = jest.fn();
+  window.history.replaceState(null, '', '/');
   window.matchMedia = () => ({ matches: true });
   window.IntersectionObserver = class {
     observe() {}
@@ -39,17 +41,15 @@ const fill = (label, value) =>
 
 test('opens the menu even without live data and offers the reduced-motion feast controls', () => {
   render(<App />);
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    'The Art ofCelebratingThrough Food.',
-  );
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A Feast forthe Senses.');
   expect(screen.queryByText('Skip intro')).not.toBeInTheDocument();
   click('Open menu book');
-  expect(screen.getByText('Request this menu')).toHaveAttribute('href', '#inquiry');
+  expect(screen.getByText('Request this menu')).toHaveAttribute('href', '/plan');
   click('Next page');
   expect(screen.getByRole('heading', { name: 'Corporate Dining' })).toBeVisible();
-  click('The celebration');
-  click('Lift lid');
-  expect(screen.getByText('Your menu')).toBeVisible();
+  click('The pavilions');
+  click('Lift lid 1');
+  expect(screen.getByText('Culinary concept')).toBeVisible();
 });
 
 test('shows only approved reviews and submits feedback', async () => {
@@ -141,4 +141,104 @@ test('validates the event, then retains a draft on a failed write', async () => 
   } finally {
     log.mockRestore();
   }
+});
+
+test('connects wedding choices, counter requests and the WhatsApp summary to the enquiry', async () => {
+  window.history.replaceState(null, '', '/weddings');
+  createCateringInquiry.mockResolvedValueOnce({ id: 'AC-PLAN', name: 'Test' });
+  render(<App />);
+  click('Mehendi');
+  fireEvent.click(screen.getByRole('link', { name: 'Plan your Mehendi' }));
+  fill('Number of guests', '200');
+  fill('Start date', '2031-11-11');
+  fill('Event location', 'Jaipur');
+  click('Continue');
+  expect(screen.getByRole('button', { name: 'Mehendi' })).toHaveAttribute('aria-pressed', 'true');
+  click('Live counters');
+  click('Jain food');
+  fill('Estimated budget (₹)', '250000');
+  fill('Additional requirements (optional)', 'Dinner after 7');
+  click('Continue');
+  const summary = within(screen.getByLabelText('Enquiry summary'));
+  expect(decodeURIComponent(summary.getByRole('link').href)).toContain(
+    'Mehendi, Live counters, Jain food',
+  );
+  fill('Full name', 'Test');
+  fill('Phone number', '0000000000');
+  fill('Email address', 'test@example.com');
+  click('Send Enquiry');
+  expect(await screen.findByText('Enquiry received')).toBeVisible();
+  const submitted = createCateringInquiry.mock.calls[0][0];
+  expect(submitted.requirements).toBe('Mehendi, Live counters, Jain food\nDinner after 7');
+  expect(submitted).not.toHaveProperty('preferences');
+});
+test('filters live dishes across courses and opens the right package from /menu', () => {
+  window.history.replaceState(null, '', '/menu');
+  subscribeToMenus.mockImplementationOnce((cb) =>
+    cb([
+      {
+        docId: 'abc',
+        name: 'Sample',
+        items: [
+          { type: 'section', name: 'Course A' },
+          { name: 'Starter' },
+          { type: 'section', name: 'Course B' },
+          { name: 'Main' },
+        ],
+      },
+    ]),
+  );
+  render(<App />);
+  click('Next dish');
+  expect(screen.getByText('Main')).toBeInTheDocument();
+  click('Browse all');
+  fill('Filter by course', 'Course B');
+  expect(screen.queryByText('Starter')).toBeNull();
+  fill('Search all dishes', 'rice');
+  expect(screen.getByText('No dishes match this search.')).toBeVisible();
+  fill('Search all dishes', 'main');
+  fireEvent.click(screen.getByText('Main'));
+  click('Customise menu');
+  expect(screen.getByRole('dialog', { name: 'Sample' })).toBeVisible();
+});
+
+test('a counter with published dishes reveals the correct course and price', () => {
+  window.history.replaceState(null, '', '/counters');
+  subscribeToMenus.mockImplementationOnce((cb) =>
+    cb([
+      {
+        docId: 'abc',
+        name: 'Sample',
+        pricePerPlate: '₹900',
+        items: [
+          { type: 'section', name: 'First course' },
+          { name: 'Dish A' },
+          { type: 'section', name: 'Final course' },
+          { name: 'Dish B' },
+        ],
+      },
+    ]),
+  );
+  render(<App />);
+  click('Final course');
+  click('Lift lid 1');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Dish B');
+  expect(screen.getByText(/Final course · Sample · ₹900/)).toBeVisible();
+  click('Close Dish B');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Final course');
+});
+
+test('visitors can remove a concept from a draft without sending an enquiry', () => {
+  window.history.replaceState(null, '', '/menu');
+  render(<App />);
+  fireEvent.click(screen.getByRole('link', { name: 'Ask about Saffron rice' }));
+  fill('Number of guests', '50');
+  fill('Start date', '2030-04-23');
+  fill('Event location', 'Test venue');
+  click('Continue');
+  click('Ask about Saffron rice');
+  fill('Estimated budget (₹)', '14000');
+  click('Continue');
+  expect(screen.getByLabelText('Enquiry summary')).not.toHaveTextContent('Saffron rice');
+  expect(createCateringInquiry).not.toHaveBeenCalled();
 });

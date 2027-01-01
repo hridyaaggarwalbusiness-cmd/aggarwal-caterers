@@ -3,6 +3,7 @@ import { createCateringInquiry } from './firebase';
 import { eventTypes, getDishItems, NONE_MENU_ID } from './content';
 import { ArrowRight, ArrowLeft, Check, Phone } from 'lucide-react';
 import { Modal, Label, WhatsApp } from './ui';
+import { Viewport } from './Viewport';
 import { DishList } from './Menus';
 
 const STORAGE_KEY = 'aggarwal_caterers_inquiries';
@@ -22,6 +23,7 @@ const initialForm = {
   selectedMenuId: '',
   selectedItems: [],
   requirements: '',
+  preferences: [],
 };
 
 function saveInquiry(inquiry) {
@@ -67,6 +69,11 @@ function clearDraft() {
   }
 }
 
+function today() {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+const ceremonies = ['Haldi', 'Mehendi', 'Sangeet', 'Wedding', 'Reception'];
 export function useBooking(menus) {
   const [form, setForm] = useState(() => {
     const draft = loadDraft();
@@ -128,7 +135,13 @@ export function useBooking(menus) {
 
   const updateField = (field, value) => {
     setSubmittedInquiry(null);
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+      ...(field === 'eventType' && value !== 'Wedding'
+        ? { preferences: current.preferences.filter((item) => !ceremonies.includes(item)) }
+        : {}),
+    }));
     setErrors((current) => ({ ...current, [field]: '' }));
     setSubmitError('');
   };
@@ -194,6 +207,7 @@ export function useBooking(menus) {
       nextErrors.email = 'Enter a valid email address.';
     }
     if (!form.startDate) nextErrors.startDate = 'Select the service start date.';
+    else if (form.startDate < today()) nextErrors.startDate = 'Choose today or a future date.';
     if (form.endDate && form.startDate && form.endDate < form.startDate) {
       nextErrors.endDate = 'End date cannot be before the start date.';
     }
@@ -223,11 +237,13 @@ export function useBooking(menus) {
     setIsSubmitting(true);
     setSubmitError('');
 
+    const { preferences, ...details } = form;
     const inquiry = {
       id: createReferenceId(),
       status: 'New',
       createdAt: new Date().toISOString(),
-      ...form,
+      ...details,
+      requirements: [preferences.join(', '), form.requirements].filter(Boolean).join('\n'),
       email: form.email.trim(),
       guests: Number(form.guests),
       budget: Number(form.budget),
@@ -254,15 +270,23 @@ export function useBooking(menus) {
   };
 
   const [step, setStep] = useState(0);
-  function go(n) {
+  function go(n, scroll = true) {
     setStep(n);
     setErrors({});
     setSubmitError('');
-    requestAnimationFrame(() =>
-      document.querySelector('#invitation')?.scrollIntoView({ block: 'start' }),
-    );
+    if (scroll)
+      requestAnimationFrame(() =>
+        document.querySelector('#invitation')?.scrollIntoView({ block: 'start' }),
+      );
   }
   return {
+    addPreference(value) {
+      setSubmittedInquiry(null);
+      setForm((current) => ({
+        ...current,
+        preferences: [...new Set([...current.preferences, value])],
+      }));
+    },
     form,
     step,
     go,
@@ -285,6 +309,29 @@ export function useBooking(menus) {
   };
 }
 
+export function DishDialog({ booking }) {
+  const { detailMenu, closeDetail, handleSelectAll, form, toggleItem } = booking;
+  return (
+    detailMenu && (
+      <Modal close={closeDetail} title={detailMenu.name}>
+        <Label>Personalise your menu</Label>
+        <h3>{detailMenu.name}</h3>
+        <button className="link" onClick={handleSelectAll}>
+          {getDishItems(detailMenu.items).every((d) => form.selectedItems.includes(d.name))
+            ? 'Deselect all'
+            : 'Select all'}
+        </button>
+        <DishList menu={detailMenu} selected={form.selectedItems} toggle={toggleItem} />
+        <button type="button" className="btn dark" onClick={closeDetail}>
+          Done · {form.selectedItems.length} selected <Check size={16} />
+        </button>
+        <a className="link" href="/plan" onClick={closeDetail}>
+          Continue to enquiry <ArrowRight size={16} />
+        </a>
+      </Modal>
+    )
+  );
+}
 export function Invitation({ booking, menus, settings, phone, wa }) {
   const {
     form,
@@ -297,19 +344,40 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
     selectedMenuName,
     selectedItemsText,
     openDetail,
-    detailMenu,
-    closeDetail,
-    toggleItem,
-    handleSelectAll,
     handleSubmit,
     isSubmitting,
     submitError,
     submittedInquiry,
     setSubmittedInquiry,
   } = booking;
+  const event = eventTypes.indexOf(form.eventType);
+  const colors = ['#ffcc82', '#ffb997', '#ffadc4', '#a8ded4', '#d4ee9e', '#ffd87e', '#ffe6c8'];
+  const live = form.preferences.includes('Live counters');
+  const summary = [
+    form.eventType,
+    form.guests && form.guests + ' guests',
+    form.location,
+    form.startDate,
+    form.endDate && 'to ' + form.endDate,
+    form.preferredTime,
+    form.budget && 'Budget ₹' + form.budget,
+    activeMenu && activeMenu.name,
+    activeMenu && form.selectedItems.join(', '),
+    form.preferences.join(', '),
+    form.requirements,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const draft =
+    wa +
+    '?text=' +
+    encodeURIComponent(
+      'Hello Aggarwal Caterers, could we discuss catering for this event? ' + summary,
+    );
+  const Heading = window.location.pathname.startsWith('/plan') ? 'h1' : 'h2';
   function field(name, label, type = 'text', props = {}) {
     const control = {
-      maxLength: { name: 150, phone: 32, email: 254, requirements: 5000, location: 500 }[name],
+      maxLength: { name: 150, phone: 32, email: 254, requirements: 4700, location: 500 }[name],
       value: form[name],
       onChange: (e) => updateField(name, e.target.value),
       'aria-invalid': !!errors[name],
@@ -341,9 +409,37 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
     <section id="inquiry" className="split invite section">
       <div>
         <Label>Event enquiry</Label>
-        <h2>
-          Plan your <em>event.</em>
-        </h2>
+        <Heading>
+          Design your <em>celebration.</em>
+        </Heading>
+        <div className="preview-hall">
+          <Viewport
+            type="plan"
+            settings={{
+              angle: event * 0.41 + Math.min(1, Number(form.guests) / 900) * 0.36 + step * 0.14,
+              color: colors[event],
+              live: live || Boolean(activeMenu),
+              corporate: event === 3,
+              dessert: form.preferences.includes('Desserts'),
+            }}
+          >
+            <div className="alternate">
+              <img
+                src={
+                  '/art/' +
+                  (live ? 'story2' : 'occasion' + (event === 3 ? 1 : event > 1 ? 2 : 0)) +
+                  '.webp'
+                }
+                loading="lazy"
+                alt=""
+              />
+            </div>
+          </Viewport>
+          <span>
+            {form.eventType} · {form.guests ? form.guests + ' guests' : 'Styling concept'}
+            {live ? ' · Live counters' : ''}
+          </span>
+        </div>
         <p>
           Tell us what you have in mind. We’ll be in touch within {settings.responseWindow} to
           discuss your menu, service and timing.
@@ -352,24 +448,9 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
           <Phone size={18} />
           {settings.businessPhone}
         </a>
-        <WhatsApp href={wa}>Chat on WhatsApp</WhatsApp>
+        <WhatsApp href={draft}>Chat on WhatsApp</WhatsApp>
         <small>Bookings · {settings.bookingStatus}</small>
       </div>
-      {detailMenu && (
-        <Modal close={closeDetail} title={detailMenu.name}>
-          <Label>Personalise your menu</Label>
-          <h3>{detailMenu.name}</h3>
-          <button className="link" onClick={handleSelectAll}>
-            {getDishItems(detailMenu.items).every((d) => form.selectedItems.includes(d.name))
-              ? 'Deselect all'
-              : 'Select all'}
-          </button>
-          <DishList menu={detailMenu} selected={form.selectedItems} toggle={toggleItem} />
-          <button type="button" className="btn dark" onClick={closeDetail}>
-            Done · {form.selectedItems.length} selected <Check size={16} />
-          </button>
-        </Modal>
-      )}
       <div id="invitation" className="paper">
         {submittedInquiry ? (
           <div className="success" role="status">
@@ -404,7 +485,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                   <>
                     {field('eventType', 'Event type', 'select')}
                     {field('guests', 'Number of guests', 'number', { min: 10, placeholder: '250' })}
-                    {field('startDate', 'Start date', 'date')}
+                    {field('startDate', 'Start date', 'date', { min: today() })}
                     {field('endDate', 'End date (optional)', 'date', { min: form.startDate })}
                     {field('location', 'Event location', 'text', {
                       placeholder: 'Venue, area, city',
@@ -442,8 +523,41 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                       placeholder: '150000',
                     })}
                     {field('preferredTime', 'Service time (optional)', 'time')}
+                    <div className="wide preferences">
+                      <span>What would you like to discuss?</span>
+                      {[
+                        ...(event === 0 ? ceremonies : []),
+                        'Breakfast',
+                        'Lunch',
+                        'Dinner',
+                        'Jain food',
+                        'No onion or garlic',
+                        'Live counters',
+                        'Desserts',
+                        ...form.preferences.filter((item) => item.startsWith('Ask about ')),
+                      ].map((pref) => {
+                        const on = form.preferences.includes(pref);
+                        return (
+                          <button
+                            type="button"
+                            key={pref}
+                            aria-pressed={on}
+                            onClick={() =>
+                              updateField(
+                                'preferences',
+                                on
+                                  ? form.preferences.filter((p) => p !== pref)
+                                  : [...form.preferences, pref],
+                              )
+                            }
+                          >
+                            {pref}
+                          </button>
+                        );
+                      })}
+                    </div>
                     {field('requirements', 'Additional requirements (optional)', 'textarea', {
-                      placeholder: 'Food preferences, live counters, Jain dishes…',
+                      placeholder: 'Preferred cuisines, ingredients to avoid, service notes…',
                       rows: 3,
                     })}
                   </>
@@ -466,6 +580,12 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                           ? selectedMenuName + ' · ' + selectedItemsText
                           : 'Menu to be decided'}
                       </div>
+                      <div>
+                        {form.preferredTime} {form.preferences.join(' · ')}
+                      </div>
+                      {activeMenu && <div>{form.selectedItems.join(', ')}</div>}
+                      <div>{form.requirements}</div>
+                      <WhatsApp href={draft}>Discuss this plan on WhatsApp</WhatsApp>
                     </aside>
                   </>
                 )}

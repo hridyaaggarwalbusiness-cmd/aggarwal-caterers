@@ -1,8 +1,6 @@
 import * as T from 'three';
 
 const PI = Math.PI;
-const mix = T.MathUtils.lerp;
-const ease = (n, a, b) => T.MathUtils.smoothstep(n, a, b);
 
 // All measurements are relative to the radius of the serving bowl.
 function add(parent, geometry, material, y = 0) {
@@ -16,13 +14,13 @@ function lathe(parent, profile, material) {
     parent,
     new T.LatheGeometry(
       profile.map(([x, y]) => new T.Vector2(x, y)),
-      96,
+      64,
     ),
     material,
   );
 }
 function rim(parent, r, y, width, metal) {
-  const ring = add(parent, new T.TorusGeometry(r, width, 10, 96), metal, y);
+  const ring = add(parent, new T.TorusGeometry(r, width, 7, r > 1.5 ? 88 : 52), metal, y);
   ring.rotation.x = PI / 2;
   return ring;
 }
@@ -91,7 +89,7 @@ function bowl(materials, map, covered) {
   rim(base, 0.98, 0.85, 0.042, gold);
   rim(base, 0.91, 0.83, 0.017, brass);
   // Shallow displacement keeps the food surface uneven at grazing angles.
-  const surface = new T.RingGeometry(0.0001, 0.91, 96, 24);
+  const surface = new T.RingGeometry(0.0001, 0.91, 48, 12);
   const points = surface.attributes.position;
   for (let i = 0; i < points.count; i++) {
     const x = points.getX(i),
@@ -143,7 +141,7 @@ function bowl(materials, map, covered) {
       lid,
       [
         [0, 0.84],
-        [0.96, 0.84],
+        [0.64, 0.84],
         [0.97, 0.91],
         [0.89, 0.95],
         [0.85, 1.01],
@@ -200,7 +198,7 @@ function spices(scene, texture) {
     positions.setXYZ(i, x * ridge, positions.getY(i), z * ridge);
   }
   seed.computeVertexNormals();
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < 39; i++) {
     const object = new T.Group();
     const type = i % 9;
     if (type === 0) {
@@ -265,6 +263,27 @@ function spices(scene, texture) {
       }
       roll.computeVertexNormals();
       add(object, roll, bark);
+    } else if (type === 7) {
+      const pod = new T.SphereGeometry(1, 12, 7);
+      for (let k = 0; k < 8; k++) {
+        const a = (k * PI) / 4;
+        const arm = add(object, pod, bark);
+        arm.scale.set(0.144, 0.05, 0.041);
+        arm.position.set(0.128 * Math.cos(a), 0, 0.128 * Math.sin(a));
+        arm.rotation.y = -a;
+        const pit = add(object, pod, pepper, 0.034);
+        pit.position.x = arm.position.x;
+        pit.position.z = arm.position.z;
+        pit.rotation.y = -a;
+        pit.scale.set(0.066, 0.028, 0.032);
+      }
+    } else if (type === 8) {
+      for (let j = -1; j <= 1; j++) {
+        const leaf = add(object, seed, stem);
+        leaf.scale.set(0.09, 0.151, 0.018);
+        leaf.rotation.z = j;
+        leaf.position.set(-0.15 * Math.sin(j), 0.15 * Math.cos(j), 0);
+      }
     } else {
       const body = add(object, seed, type % 2 === 0 ? cardamom : pepper);
       if (type % 2 === 0) body.scale.set(0.097, 0.237, 0.109);
@@ -275,182 +294,4 @@ function spices(scene, texture) {
   }
   return pieces;
 }
-export function makeFeast(canvas, request) {
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(39, 1, 0.05, 80);
-  const loader = new T.TextureLoader();
-  const assets = [];
-  function texture(url) {
-    const t = loader.load('/art/' + url + '.webp', request);
-    t.colorSpace = T.SRGBColorSpace;
-    assets.push(t);
-    return t;
-  }
-  scene.environment = texture('buffet');
-  scene.environment.mapping = T.EquirectangularReflectionMapping;
-  scene.environmentIntensity = 1.4;
-  const foods = [0, 1, 2, 3].map((i) => texture('food' + i));
-  const hammered = texture('surface2');
-  hammered.wrapS = T.RepeatWrapping;
-  hammered.repeat.x = 4;
-  const bumpMap = hammer();
-  assets.push(bumpMap);
-  function metal(color, roughness, scale) {
-    return new T.MeshStandardMaterial({
-      color,
-      metalness: 0.87,
-      roughness,
-      bumpMap,
-      bumpScale: scale,
-      side: T.DoubleSide,
-      roughnessMap: scale > 0.0005 ? hammered : null,
-    });
-  }
-  const materials = {
-    gold: metal(0xffdd9a, 0.19, 0.0004),
-    copper: metal(0xd18b50, 0.61, 0.018),
-    brass: metal(0xe0b677, 0.52, 0.004),
-  };
-  scene.add(new T.HemisphereLight(0xffecd2, 0x623622, 1.22));
-  for (const [x, y, z, power, color] of [
-    [-4, 7, 3, 1.96, 0xffefd4],
-    [5, 3, -4, 3.1, 0xffc885],
-    [2, 1, 4, 0.7, 0xffffff],
-  ]) {
-    const light = new T.DirectionalLight(color, power);
-    light.position.set(x, y, z);
-    scene.add(light);
-  }
-  const flame = new T.PointLight(0xff590b, 0, 4);
-  flame.position.set(0, -1.2, 1.1);
-  scene.add(flame);
-  const pieces = spices(scene, texture);
-  const pot = bowl(materials, foods[0], true);
-  shadow(pot.base, -0.04, 3.4);
-  scene.add(pot.base);
-  const tray = new T.Group();
-  scene.add(tray);
-  lathe(
-    tray,
-    [
-      [0, -0.12],
-      [1.75, -0.12],
-      [1.92, -0.07],
-      [2, 0.1],
-      [2, 0.14],
-      [1.93, 0.14],
-      [1.84, 0],
-      [0, 0],
-    ],
-    materials.brass,
-  );
-  rim(tray, 1.98, 0.14, 0.035, materials.gold);
-  rim(tray, 1.82, 0.012, 0.017, materials.copper);
-  shadow(tray, -0.15, 6.1);
-  const bowls = foods.map((t, i) => {
-    const { base } = bowl(materials, t, false);
-    base.scale.setScalar(0.738);
-    shadow(base, 0.003, 2.84);
-    tray.add(base);
-    return base;
-  });
-  let aspect = 1,
-    pixelRatio = Math.min(window.devicePixelRatio, 1.6);
-  const resize = new ResizeObserver(() => {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
-    if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(pixelRatio, 1150 / Math.max(w, h)));
-    renderer.setSize(w, h, false);
-    aspect = w / h;
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    request();
-  });
-  resize.observe(canvas);
-  let opened = 0,
-    wantOpen = 0,
-    offset = 0,
-    desired = 0,
-    food = 0;
-  const fire = new T.Vector3();
-  return {
-    select(n, open, index) {
-      desired = n;
-      wantOpen = Number(open);
-      food = index;
-      request();
-    },
-    render(p, dt, handoff) {
-      const gather = ease(p, 0.09, 1.14),
-        assemble = ease(p, 1.1, 1.9),
-        serve = ease(p, 2.12, 2.92);
-      const damp = 1 - Math.exp(-8 * dt);
-      opened = mix(opened, wantOpen * (1 - ease(handoff, 0, 0.4)), damp);
-      offset = mix(offset, desired, damp);
-      const travel = desired - offset;
-      const elevation = mix(
-        0.2 + gather * 0.25 + assemble * 1.04 - serve * (1.07 - opened * 0.27),
-        PI / 2 - 0.001,
-        ease(handoff, 0, 0.72),
-      );
-      const distance =
-        (8.3 - gather * 3.2 + assemble * 1.85 - serve * (1.73 + opened * 0.28)) /
-        Math.min(1, aspect);
-      camera.position.set(
-        0.6 * (1 - gather) + travel * 1.25,
-        distance * Math.sin(elevation),
-        distance * Math.cos(elevation),
-      );
-      camera.lookAt(fire);
-      pieces.forEach((mesh, i) => {
-        const t = i * 2.39996 + 0.43;
-        const r = 0.55 + ((i * 13) % 19) / 12;
-        const drop = ease(p, 0.23 + (i % 5) * 0.067, 1.04 + (i % 4) * 0.045);
-        mesh.visible = drop < 1;
-        mesh.position.set(
-          Math.cos(t + p * 0.78) * r * (1 - drop * 0.8),
-          mix(Math.sin(t + p * 0.56) * r + 0.32 + 0.57 * Math.sin(drop * PI), -0.18, drop),
-          mix(1.35 * Math.sin(t * 7) + p * 2, 0, drop),
-        );
-        mesh.rotation.set(t + p * 2, t * 3 - p * 2, t * 0.34 + p * 2.3);
-        mesh.scale.setScalar((1 - drop ** 5) * 1.12);
-      });
-      const scale = ease(p, 0.33, 0.96) * (1 - ease(p, 1.13, 1.75)) + ease(p, 2.43, 2.99);
-      pot.base.visible = scale > 0.005;
-      pot.base.scale.setScalar(scale);
-      pot.base.position.set(-travel * 2.8, -0.57 - (1 - scale) * 1.42, 0);
-      pot.base.rotation.y = 0.32 * (p - 1) + travel * 1.25 - serve * 0.65;
-      pot.top.material.map = pot.top.material.bumpMap = foods[p < 2 ? 0 : food];
-      pot.lid.visible = p > 2;
-      pot.lid.position.set(0.67 * opened, opened * 1.08, -0.81 * opened);
-      pot.lid.rotation.z = -opened * 0.54;
-      flame.intensity = 3.5 * scale * (1 - serve);
-      const size = ease(p, 1.26, 1.78) * (1 - ease(p, 2.28, 2.89));
-      tray.visible = size > 0.01;
-      tray.scale.setScalar(size);
-      tray.position.y = -0.28 - (1 - size) * 1.2;
-      tray.rotation.y = (p - 2) * 1.85;
-      bowls.forEach((b, i) => {
-        const t = PI / 4 + (i * PI) / 2;
-        const entry = 1 - ease(p, 1.34 + i * 0.105, 1.7 + i * 0.105);
-        const r = 1.112 + entry * 2.55;
-        b.position.set(Math.cos(t) * r, entry * 1.43, Math.sin(t) * r);
-        b.rotation.z = entry * 0.41;
-      });
-      renderer.render(scene, camera);
-      return Math.abs(opened - wantOpen) > 0.001 || Math.abs(travel) > 0.001;
-    },
-    dispose() {
-      resize.disconnect();
-      scene.traverse((node) => {
-        node.geometry?.dispose();
-        node.material?.dispose();
-        if (node.isInstancedMesh) node.dispose();
-      });
-      assets.forEach((t) => t.dispose());
-      renderer.dispose();
-    },
-  };
-}
+export { add, lathe, rim, shadow, bowl, spices, hammer };

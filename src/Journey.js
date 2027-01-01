@@ -1,257 +1,421 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { Label, Arrows, reduced, useSwipe } from './ui';
-import { getDishItems } from './content';
-import './Journey.css';
+import {
+  ArrowRight,
+  ArrowDown,
+  ArrowUpRight,
+  Play,
+  Pause,
+  Plus,
+  ChevronRight,
+  X,
+} from 'lucide-react';
+import { Arrows, Label, reduced, useSwipe } from './ui';
+import { Viewport, useSceneClock } from './Viewport';
 
-const chapters = [
+export const chapters = [
+  ['The royal thali', ''],
   [
-    'The ingredients',
-    'The warmth of cinnamon, the fragrance of cardamom, a little heat. A feast begins with the smallest details.',
-    'food1',
+    'The spice garden',
+    'Break open a green cardamom pod. The first fragrance is bright and almost citrusy. The warmth comes a moment later.',
   ],
   [
-    'The craft',
-    'We tailor each course to your guests, from Jain preparations to dishes without onion or garlic.',
-    'occasion3',
+    'A burst of flavour',
+    'Follow the pepper, chilli and cinnamon through the arch. Each opens up differently when it meets heat.',
   ],
   [
-    'The thali',
-    'A little of everything, served together. Choose the dishes that belong at your table.',
-    'feast',
+    'The first sizzle',
+    'A spoonful of hot fat carries the scent of spices through a whole pot. The brief crackle of a tadka is the sound of that exchange.',
   ],
-  ['The celebration', 'Explore the buffet. Select a serving dish to lift its lid.', 'buffet'],
+  [
+    'Layer by layer',
+    'Rice, vegetables, herbs and saffron come together in this study of a festive handi. Watch the layers settle as you scroll.',
+  ],
+  [
+    'A table in bloom',
+    'One dish becomes a circle of contrasting textures. Think of a crisp bite beside something soft, a cool spoonful after a little heat.',
+  ],
+  [
+    'The celebration',
+    'The table is only the beginning. We plan where guests gather, how the counters open and when the next course should arrive.',
+  ],
+  ['The pavilions', ''],
 ];
-const counters = [
-  ['Your menu', 'Build a vegetarian spread around your family’s favourites.', 0],
-  ['Live counters', 'Choose the stations and serving times with our team.', 1],
-  ['Dietary needs', 'Let us know about Jain food or other dietary preferences.', 2],
+export const displays = [
+  [
+    'Saffron rice',
+    'Fragrant grains, a few nuts for crunch and mint to finish. Ask about a centrepiece for your menu.',
+    1,
+  ],
+  [
+    'Paneer',
+    'A rich gravy with a fresh garnish. Tell us how mild or spicy your guests prefer their food.',
+    0,
+  ],
+  [
+    'Gulab jamun',
+    'Warm syrup and a sprinkling of nuts. Discuss how you’d like to end the meal.',
+    3,
+  ],
+  [
+    'Dal',
+    'Slow-cooked lentils with a final swirl of seasoning. Tell us about any ingredient restrictions.',
+    2,
+  ],
 ];
-// Carry the circular brass lid into the matching crest on the closed book.
-// Both endpoints use viewport coordinates so the motion also works in reverse.
-function landOnBook(wrapper, stage, surface) {
-  const remaining = wrapper.getBoundingClientRect().bottom / stage.offsetHeight;
-  const crest =
-    remaining < 1 && window.innerWidth > 960
-      ? document.querySelector('.cover:not(.opened) .crest')
-      : null;
-  if (!crest) {
-    surface.style.transform = '';
-    surface.style.opacity = '';
-    stage.style.removeProperty('--handoff');
-    return 0;
-  }
-  const from = surface.parentElement.getBoundingClientRect();
-  const to = crest.getBoundingClientRect();
-  const t = Math.min(1, Math.max(0, (1 - remaining) / 0.82));
-  const x = to.left + to.width / 2 - from.left - from.width / 2;
-  const y = to.top + to.height / 2 - from.top - from.height / 2;
-  const scale = 1 + t * ((to.width * 1.8) / Math.min(from.width, from.height) - 1);
-  surface.style.transform = `translate(${x * t}px,${y * t}px) scale(${scale})`;
-  surface.style.opacity = Math.min(1, (1 - t) * 6);
-  stage.style.setProperty('--handoff', t);
-  return t;
-}
-
-export function Journey({ menus }) {
-  const root = useRef(),
-    stage = useRef(),
-    canvas = useRef(),
-    engine = useRef();
-  const [chapter, setChapter] = useState(0);
-  const [available, setAvailable] = useState(false);
-  const [manual] = useState(reduced);
-  const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState(0);
-  const options = menus.length
-    ? menus.map((m, i) => [
-        m.name,
-        getDishItems(m.items)
-          .slice(0, 4)
-          .map((d) => d.name)
-          .join(' · ') || m.description,
-        i % 4,
-      ])
-    : counters;
-  const index = ((position % options.length) + options.length) % options.length;
-  const food = options[index][2];
-  const move = (d) => {
-    setPosition((n) => n + d);
-    setOpen(false);
-  };
-  const swipe = useSwipe(move);
-  useEffect(() => {
-    const wrapper = root.current,
-      el = stage.current,
-      surface = canvas.current;
-    let disposed = false,
-      visible = false,
-      frame,
-      previous = 0,
-      target = 0,
-      progress = 0;
-    function draw(now) {
-      frame = null;
-      if (!visible || disposed) return;
-      if (manual) return;
-      const gap = target - progress;
-      const dt = Math.min((now - previous) / 1000, 0.08);
-      progress = Math.abs(gap) < 0.001 ? target : progress + gap * (1 - Math.exp(-16 * dt));
-      previous = now;
-      setChapter(Math.round(progress));
-      el.style.setProperty('--reveal', Math.max(0, (progress - 2.25) / 0.75));
-      const handoff = engine.current ? landOnBook(wrapper, el, surface) : 0;
-      const moving = engine.current?.render(progress, dt, handoff);
-      if (moving || progress !== target) request();
-    }
-    function request() {
-      if (visible && !frame) frame = requestAnimationFrame(draw);
-    }
-    function scroll() {
-      if (!visible || manual) return;
-      target =
-        3 *
-        Math.max(
-          0,
-          Math.min(
-            1,
-            -wrapper.getBoundingClientRect().top / (wrapper.offsetHeight - el.offsetHeight),
-          ),
-        );
-      request();
-    }
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      scroll();
-      request();
+const stations = [
+  [
+    'The live counter',
+    'Choose a dish to discuss for live preparation. We’ll plan the timing around your gathering.',
+    [0, 1, 3],
+  ],
+  [
+    'The main table',
+    'Consider how the centrepiece, accompaniments and breads will reach guests together.',
+    [3, 0, 1],
+  ],
+  [
+    'The final course',
+    'Think about the pause before dessert and where guests will gather after the main meal.',
+    [2, 3, 0],
+  ],
+];
+export function choices(menus) {
+  return menus.flatMap((m) => {
+    let category = m.name;
+    return (m.items || []).flatMap((item) => {
+      if (item.type === 'section') {
+        category = item.name;
+        return [];
+      }
+      const i = displays.findIndex(
+        ([name]) => item.name.toLowerCase().trim() === name.toLowerCase(),
+      );
+      return [
+        [
+          item.name,
+          [
+            item.description,
+            item.dietary,
+            category,
+            m.name,
+            m.pricePerPlate && m.pricePerPlate + ' / plate',
+          ]
+            .filter(Boolean)
+            .filter((v, i, a) => a.indexOf(v) === i)
+            .join(' · '),
+          i === -1 ? null : displays[i][2],
+          m.docId,
+          category,
+          Array.isArray(item.dietary) ? item.dietary : item.dietary ? [item.dietary] : [],
+        ],
+      ];
     });
-    visibility.observe(wrapper);
-    const prepare = new IntersectionObserver(
-      async ([entry]) => {
-        if (!entry.isIntersecting || manual) return;
-        prepare.disconnect();
-        try {
-          if (!surface.getContext('webgl2', { alpha: true, antialias: true })) return;
-          const { makeFeast } = await import('./feast');
-          if (disposed) return;
-          engine.current = makeFeast(surface, request);
-          setAvailable(true);
-          request();
-        } catch {
-          // Keep the illustrated chapters and their scroll positions if loading fails.
-          if (!disposed) setAvailable(false);
-        }
-      },
-      { rootMargin: '800px' },
-    );
-    prepare.observe(wrapper);
-    const fallback = () => {
-      setAvailable(false);
-      engine.current?.dispose();
-      engine.current = null;
-    };
-    surface.addEventListener('webglcontextlost', fallback);
-    window.addEventListener('scroll', scroll, { passive: true });
-    window.addEventListener('resize', scroll);
-    return () => {
-      disposed = true;
-      prepare.disconnect();
-      visibility.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', scroll);
-      window.removeEventListener('resize', scroll);
-      surface.removeEventListener('webglcontextlost', fallback);
-      engine.current?.dispose();
-      engine.current = null;
-    };
-  }, [manual]);
-  useEffect(() => {
-    engine.current?.select(position, open, food);
-  }, [position, open, available, food]);
-  useEffect(() => {
-    if (chapter !== 3) setOpen(false);
-  }, [chapter]);
-  const jump = (i) => {
+  });
+}
+const photos = ['thali', 'surface3', 'story1', 'story1', 'occasion3', 'thali', 'palace', 'story2'];
+export function Journey({ settings, menus, standalone = false }) {
+  const root = useRef();
+  const [manual] = useState(() => standalone || reduced());
+  const [chapter, setChapter] = useState(standalone ? 7 : 0);
+  const [position, setPosition] = useState(0);
+  const [dish, setDish] = useState(-1);
+  const [playing, setPlaying] = useState(false);
+  const [focus, setFocus] = useState(-1);
+  const clock = useSceneClock(root, 7, setChapter, !manual);
+  const items = choices(menus);
+  const groups = [...new Set(items.map((x) => x[4]))];
+  const stationList = groups.length
+    ? groups.map((name) => [
+        name,
+        'Select a vessel to see the dish and package details.',
+        items.filter((d) => d[4] === name),
+      ])
+    : stations.map(([name, desc, order]) => [name, desc, order.map((i) => displays[i])]);
+  const index = ((position % stationList.length) + stationList.length) % stationList.length;
+  const [name, info, food] = stationList[index];
+  const current = dish >= 0 ? food[dish] : null;
+  const go = (n) => {
+    setPlaying(false);
+    setFocus(-1);
+    setDish(-1);
+    const node = root.current;
+    n = Math.max(0, Math.min(7, n));
     if (manual) {
-      setChapter(i);
+      setChapter(n);
       return;
     }
-    const node = root.current;
     window.scrollTo({
       top:
         window.scrollY +
         node.getBoundingClientRect().top +
-        ((node.offsetHeight - stage.current.offsetHeight) * i) / 3,
+        ((node.offsetHeight - node.firstElementChild.offsetHeight) * n) / 7,
       behavior: 'smooth',
     });
   };
+  const stationMove = (d) => {
+    if (stationList.length > 1) {
+      setDish(-1);
+      setPosition((n) => n + d);
+    }
+  };
+  const swipe = useSwipe(chapter === 7 ? stationMove : (d) => go(chapter + d));
+  useEffect(() => {
+    if (!playing) return;
+    let frame, started;
+    const node = root.current;
+    const y = window.scrollY + node.getBoundingClientRect().top;
+    const distance = node.offsetHeight - node.firstElementChild.offsetHeight;
+    function run(t) {
+      if (!started) started = t;
+      const u = (t - started) / 24000;
+      window.scrollTo({ top: y + Math.min(1, u) * distance, behavior: 'instant' });
+      if (u < 1) frame = requestAnimationFrame(run);
+      else setPlaying(false);
+    }
+    frame = requestAnimationFrame(run);
+    const stop = (e) => {
+      if (!e.target.closest?.('.pausing')) setPlaying(false);
+    };
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, stop));
+      cancelAnimationFrame(frame);
+    };
+  }, [playing]);
+  useEffect(() => {
+    setFocus(-1);
+    setDish(-1);
+  }, [chapter]);
+  const chooseDish = (i) => setDish(dish === i ? -1 : i);
+  const shown = chapter === 0 ? focus : chapter === 7 ? dish : -1;
+  const active = chapter === 7 ? current : chapter === 0 ? displays[focus] : null;
+  const ring = chapter === 7;
   return (
-    <section id="journey" ref={root} className={'journey' + (manual ? ' manual' : '')}>
-      <div className="stage" ref={stage}>
-        <img className="banquet" alt="" loading="lazy" src="/art/buffet.webp" />
-        <div className="narration">
-          <Label>Journey of a feast</Label>
-          <div key={chapter}>
-            <h2>
-              {chapters[chapter][0]}
-              <em>.</em>
-            </h2>
-            <p>
-              {chapter === 3 && open ? (
-                <>
-                  <strong>{options[index][0]}</strong>
-                  <br />
-                  {options[index][1]}
-                </>
+    <section
+      ref={root}
+      id={standalone ? 'counters' : 'home'}
+      className={'tour' + (manual ? ' still-tour' : '') + ' frame-' + chapter}
+      style={manual ? { '--progress': chapter, '--depart': Math.min(chapter, 1) } : undefined}
+    >
+      <div
+        className="theatre"
+        {...swipe}
+        onPointerMove={(e) => {
+          if (chapter !== 0 || e.pointerType !== 'mouse' || reduced()) return;
+          e.currentTarget.style.setProperty(
+            '--look',
+            (e.clientX / window.innerWidth - 0.5) * 12 + 'px',
+          );
+        }}
+        onPointerLeave={(e) => e.currentTarget.style.setProperty('--look', '0px')}
+      >
+        <div className="backcloth">
+          <img
+            src="/art/palace.webp"
+            srcSet="/art/palace-sm.webp 1000w, /art/palace.webp 1672w"
+            alt=""
+            fetchPriority="high"
+          />
+        </div>
+        <div className="haze" />
+        <div className="sculpture">
+          <Viewport
+            type="tour"
+            clock={clock}
+            settings={{
+              fixed: manual ? chapter : null,
+              position,
+              focus: shown,
+              textures: food.map((d) => d[2]),
+              station: index,
+            }}
+            onPick={(i) => ring && chooseDish(i)}
+          >
+            <div className="alternate">
+              <img
+                alt=""
+                src={
+                  '/art/' +
+                  (shown >= 0 && active?.[2] != null ? 'food' + active[2] : photos[chapter]) +
+                  '.webp'
+                }
+              />
+            </div>
+          </Viewport>
+          {chapter === 0 && (
+            <div className={'platter' + (focus >= 0 ? ' inspecting' : '')}>
+              <div className="vapour">
+                <i />
+                <i />
+                <i />
+              </div>
+              <img
+                fetchPriority="high"
+                src="/art/thali.webp"
+                srcSet="/art/thali-sm.webp 760w, /art/thali.webp 1250w"
+                sizes="(max-width: 760px) 90vw, 52vw"
+                alt="Illustrative royal vegetarian thali"
+              />
+              {displays.slice(0, 3).map(([title], i) => (
+                <button
+                  key={title}
+                  className={'spot spot' + i}
+                  onClick={() => setFocus(i)}
+                  aria-label={'Explore ' + title}
+                >
+                  <Plus size={16} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="narrative" key={chapter + '-' + (active?.[0] || name)}>
+          {chapter === 0 && !active ? (
+            <>
+              <Label>Vegetarian catering · {settings.serviceArea}</Label>
+              <h1>
+                A Feast for
+                <br />
+                <em>the Senses.</em>
+              </h1>
+              <p>
+                Indian wedding feasts, intimate gatherings and corporate dining, tailored to your
+                guests.
+              </p>
+              <div className="actions">
+                <a href="/menu" className="btn">
+                  Explore Menus <ArrowUpRight size={18} />
+                </a>
+                <button className="play" onClick={() => (manual ? go(1) : setPlaying(true))}>
+                  <span>
+                    <Play size={15} fill="currentColor" />
+                  </span>
+                  {manual ? 'Start Journey' : 'Play Journey'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <Label>
+                {active
+                  ? active[3]
+                    ? 'On the menu'
+                    : 'Culinary concept'
+                  : ring
+                    ? groups.length
+                      ? 'Food counters'
+                      : 'Counter concepts'
+                    : 'Journey of a feast'}
+              </Label>
+              {standalone ? (
+                <h1>{active?.[0] || name}</h1>
               ) : (
-                chapters[chapter][1]
+                <h2>{active?.[0] || (ring ? name : chapters[chapter][0])}</h2>
               )}
-            </p>
-          </div>
-          <div className="chapters">
-            {chapters.map(([title], i) => (
+              <p>{active?.[1] || (ring ? info : chapters[chapter][1])}</p>
+              {active ? (
+                <div className="actions">
+                  <a className="link" href="/menu">
+                    View menus <ArrowRight size={17} />
+                  </a>
+                  <button
+                    className="close-dish"
+                    onClick={() => {
+                      setDish(-1);
+                      setFocus(-1);
+                    }}
+                  >
+                    <X size={15} /> {ring ? 'Close lid' : 'Back to feast'}
+                  </button>
+                </div>
+              ) : ring ? (
+                <div className="station-tabs">
+                  {stationList.map(([title], i) => (
+                    <button
+                      key={title}
+                      aria-pressed={index === i}
+                      onClick={() => stationMove(i - index)}
+                    >
+                      {title}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <button className="link" onClick={() => go(chapter + 1)}>
+                  {chapters[chapter + 1][0]} <ChevronRight size={16} />
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        {ring && (
+          <div className="vessels">
+            {food.slice(0, 3).map(([title], i) => (
               <button
-                key={title}
-                onClick={() => jump(i)}
-                aria-label={title}
-                aria-current={chapter === i ? 'step' : undefined}
+                key={i}
+                aria-label={current && dish === i ? 'Close ' + title : 'Lift lid ' + (i + 1)}
+                aria-pressed={dish === i}
+                onClick={() => chooseDish(i)}
               >
-                0{i + 1}
+                {dish === i ? 'Close lid' : 'Lift lid ' + (i + 1)}
               </button>
             ))}
+            {food.length > 3 && <a href="/menu">All dishes ↗</a>}
           </div>
-          <a className="link" href="#menus">
-            Explore Menus <ArrowRight size={17} />
-          </a>
-        </div>
-        <div className="render" {...(chapter === 3 ? swipe : {})}>
-          {!available && (
-            <img
-              alt=""
-              className="still"
-              loading="lazy"
-              src={
-                '/art/' +
-                (chapter === 3 && open ? 'food' + options[index][2] : chapters[chapter][2]) +
-                '.webp'
-              }
-            />
-          )}
-          <canvas ref={canvas} aria-hidden="true" />
-          {(chapter === 1 || open) && (
-            <div className="steam">
-              <i />
-              <i />
-              <i />
+        )}
+        <div className="tour-nav">
+          {!standalone && (
+            <div className="timeline">
+              <span>0{chapter + 1}</span>
+              <div>
+                {chapters.map(([label], i) => (
+                  <button
+                    key={label}
+                    title={label}
+                    aria-label={label}
+                    aria-current={chapter === i ? 'step' : undefined}
+                    onClick={() => go(i)}
+                  />
+                ))}
+              </div>
+              <span>08</span>
             </div>
           )}
-          {chapter === 3 && (
-            <div className="counter-nav">
-              <button className="lid" aria-expanded={open} onClick={() => setOpen(!open)}>
-                {open ? 'Close lid' : 'Lift lid'}
+          {playing ? (
+            <button className="cue pausing" onClick={() => setPlaying(false)}>
+              <Pause size={14} /> Pause
+            </button>
+          ) : (
+            !standalone && (
+              <button
+                className="cue"
+                onClick={() => {
+                  if (!ring) go(chapter + 1);
+                  else document.querySelector('#menus')?.scrollIntoView();
+                }}
+              >
+                <ArrowDown size={17} />
+                {ring ? 'To the menu' : manual ? 'Next scene' : 'Scroll to explore'}
               </button>
-              {options.length > 1 && <Arrows what="serving dish" move={move} />}
-            </div>
+            )
+          )}
+          {ring ? (
+            <>
+              {stationList.length > 1 && <Arrows what="station" move={stationMove} />}
+              {!standalone && (
+                <button className="restart" onClick={() => go(0)}>
+                  Back to feast
+                </button>
+              )}
+              {!standalone && (
+                <a href="/counters" className="link">
+                  All counters
+                </a>
+              )}
+            </>
+          ) : (
+            <Arrows what="scene" move={(d) => go((chapter + d + 8) % 8)} />
           )}
         </div>
       </div>

@@ -30,7 +30,7 @@ const data = {
   selectedMenuId: '',
   selectedMenuName: '',
   selectedItems: [],
-  requirements: '',
+  requirements: 'Mehendi, Live counters, Jain food',
   status: 'New',
   createdAt: new Date().toISOString(),
   serverCreatedAt: serverTimestamp(),
@@ -41,6 +41,7 @@ async function main() {
     { name: '' },
     { guests: 1 },
     { createdBy: 'admin' },
+    { preferences: ['Live counters'] },
   ])
     await assert.rejects(setDoc(d, { ...data, ...extra }), { code: 'permission-denied' });
   await setDoc(d, data);

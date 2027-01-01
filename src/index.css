@@ -4,12 +4,12 @@
 @import '@fontsource/cormorant-garamond/latin-600.css';
 
 :root {
-  --wine: #4d1220;
-  --deep: #26070d;
+  --wine: #310d1b;
+  --deep: #0d0d0f;
   --ink: #351d1b;
-  --ivory: #fcf5e7;
-  --gold: #edc582;
-  --brass: #916126;
+  --ivory: #faf6ee;
+  --gold: #e5c58e;
+  --brass: #895e29;
   --line: #a075403f;
   --body: 'DM Sans Variable', sans-serif;
   --display: 'Cormorant Garamond', Georgia, serif;

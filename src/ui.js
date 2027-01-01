@@ -22,7 +22,7 @@ export function Crest() {
 }
 export function Brand() {
   return (
-    <a className="brand" href="#home" aria-label="Aggarwal Caterers home">
+    <a className="brand" href="/" aria-label="Aggarwal Caterers home">
       <Crest />
       <span>
         Aggarwal<small>Caterers</small>

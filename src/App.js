@@ -1,13 +1,23 @@
-import { lazy, Suspense, useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 import { ArrowUp, Phone, Plus } from 'lucide-react';
 import { defaultFaqs, defaultSiteSettings } from './content';
-import { Entrance } from './Entrance';
-import { About, Services, Gallery } from './Portfolio';
+import { Arrival, Header, links, destinations } from './Entrance';
+import { Gallery } from './Portfolio';
 import { Menus } from './Menus';
 import { Journey } from './Journey';
-import { Invitation, useBooking } from './Booking';
+import { Invitation, useBooking, DishDialog } from './Booking';
 import { ReviewSystem } from './Reviews';
-import { Label, WhatsApp, Brand } from './ui';
+import { Label, WhatsApp, Brand, reduced } from './ui';
+import {
+  AboutPage,
+  Occasions,
+  Wedding,
+  Process,
+  Contact,
+  CounterGuide,
+  Story,
+  Closing,
+} from './Destinations';
 import {
   subscribeToPublicSiteSettings,
   subscribeToFaqs,
@@ -16,31 +26,39 @@ import {
   subscribeToTestimonials,
 } from './firebase';
 import './App.css';
+import './Journey.css';
+import './Palace.css';
 
 const AdminApp = lazy(() => import('./AdminApp'));
-const links = [
-  ['home', 'Home'],
-  ['about', 'Our Story'],
-  ['services', 'Services'],
-  ['menus', 'Menus'],
-  ['gallery', 'Gallery'],
-  ['reviews', 'Reviews'],
-];
-
+const paths = [...links, ...destinations];
+const route = () => window.location.pathname.replace(/\/$/, '') || '/';
 function useCollection(subscribe) {
   const [data, setData] = useState([]);
   useEffect(() => subscribe(setData, () => {}), [subscribe]);
   return data;
 }
+function firstVisit() {
+  try {
+    return (
+      route() === '/' && !reduced() && !window.location.hash && !sessionStorage.getItem('ac-palace')
+    );
+  } catch {
+    return false;
+  }
+}
 function PublicSite() {
   const [settings, setSettings] = useState(defaultSiteSettings);
-  const menus = useCollection(subscribeToMenus);
-  const gallery = useCollection(subscribeToGallery);
-  const reviews = useCollection(subscribeToTestimonials);
-  const faqs = useCollection(subscribeToFaqs);
+  const menus = useCollection(subscribeToMenus),
+    gallery = useCollection(subscribeToGallery),
+    reviews = useCollection(subscribeToTestimonials),
+    faqs = useCollection(subscribeToFaqs);
   const booking = useBooking(menus);
+  const [page, setPage] = useState(route);
+  const [intro, setIntro] = useState(firstVisit);
+  const skip = useCallback(() => setIntro(false), []);
   const phone = 'tel:' + settings.businessPhone.replace(/[^\d+]/g, '');
   const wa = 'https://wa.me/' + settings.businessPhone.replace(/\D/g, '');
+  const props = { booking, settings, phone, wa, menus };
   useEffect(
     () =>
       subscribeToPublicSiteSettings(
@@ -52,75 +70,181 @@ function PublicSite() {
     [],
   );
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('seen');
-            observer.unobserve(e.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -5%' },
-    );
+    function pop() {
+      setPage(route());
+      skip();
+    }
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, [skip]);
+  useEffect(() => {
+    document.title = (paths.find((l) => l[0] === page)?.[1] || 'Catering') + ' | Aggarwal Caterers';
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('seen');
+          observer.unobserve(e.target);
+        }
+      });
+    });
     document.querySelectorAll('.section').forEach((el) => observer.observe(el));
-    if (window.location.hash)
-      document
-        .getElementById(window.location.hash.slice(1))
-        ?.scrollIntoView({ behavior: 'instant' });
     return () => observer.disconnect();
-  }, []);
+  }, [page]);
+  function navigate(e) {
+    const anchor = e.target.closest('a');
+    if (
+      !anchor ||
+      e.defaultPrevented ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.altKey ||
+      anchor.target
+    )
+      return;
+    const url = new URL(anchor.href);
+    if (url.origin !== window.location.origin || !paths.some(([path]) => path === url.pathname))
+      return;
+    e.preventDefault();
+    skip();
+    window.history.pushState(null, '', url.pathname + url.hash);
+    if (page === url.pathname) {
+      if (!url.hash) window.scrollTo({ top: 0 });
+      else document.getElementById(url.hash.slice(1))?.scrollIntoView();
+    } else setPage(route());
+  }
+  const menu = <Menus {...props} />,
+    plan = <Invitation {...props} />,
+    portfolio = <Gallery images={gallery} standalone={page === '/gallery'} />;
+  const feedback = (
+    <ReviewSystem
+      reviews={reviews}
+      googleRating={settings.googleRating}
+      googleReviewCount={settings.googleReviewCount}
+    />
+  );
+  const faq = (
+    <section className="section split faq" id="faq">
+      <div>
+        <Label>FAQs</Label>
+        <h2>
+          Before you <em>book.</em>
+        </h2>
+      </div>
+      <div>
+        {[
+          ...faqs,
+          ...defaultFaqs.filter(
+            (d) =>
+              !faqs.some((f) => f.question.replace(/\?/g, '') === d.question.replace(/\?/g, '')),
+          ),
+        ].map((f) => (
+          <details key={f.question} name="faq">
+            <summary>
+              {f.question}
+              <Plus size={18} />
+            </summary>
+            <p>{f.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+  const home = page === '/';
+  const pages = {
+    '/': (
+      <>
+        <Journey {...props} />
+        {menu}
+        <Story />
+        <Occasions {...props} />
+        <Wedding {...props} />
+        <CounterGuide />
+        <Process />
+        {portfolio}
+        {feedback}
+        {faq}
+        {plan}
+        <Contact {...props} />
+      </>
+    ),
+    '/about': (
+      <>
+        <AboutPage {...props} />
+        {feedback}
+        <Process />
+      </>
+    ),
+    '/services': (
+      <>
+        <Occasions {...props} full />
+        <CounterGuide />
+        <Process />
+        {faq}
+      </>
+    ),
+    '/weddings': (
+      <>
+        <Wedding {...props} full />
+        <CounterGuide />
+        <Process />
+        {faq}
+      </>
+    ),
+    '/counters': (
+      <>
+        <Journey {...props} standalone />
+        <CounterGuide full />
+        {menu}
+      </>
+    ),
+    '/menu': (
+      <>
+        <Menus {...props} full />
+        {faq}
+      </>
+    ),
+    '/gallery': (
+      <>
+        {portfolio}
+        {feedback}
+      </>
+    ),
+    '/contact': (
+      <>
+        <Contact {...props} full />
+        {faq}
+      </>
+    ),
+    '/plan': (
+      <>
+        {plan}
+        <Process />
+        {faq}
+      </>
+    ),
+  };
   return (
-    <div className="site">
-      <main>
-        <Entrance {...{ settings, links, phone }} />
-        <About />
-        <Services choose={(type) => booking.updateField('eventType', type)} />
-        <Journey menus={menus} />
-        <Menus {...{ menus, booking, wa }} />
-        <Gallery images={gallery} />
-        <ReviewSystem
-          reviews={reviews}
-          googleRating={settings.googleRating}
-          googleReviewCount={settings.googleReviewCount}
-        />
-        <section className="section split faq" id="faq">
-          <div>
-            <Label>FAQs</Label>
-            <h2>
-              Before you <em>book.</em>
-            </h2>
-          </div>
-          <div>
-            {[
-              ...faqs,
-              ...defaultFaqs.filter(
-                (d) =>
-                  !faqs.some(
-                    (f) => f.question.replace(/\?/g, '') === d.question.replace(/\?/g, ''),
-                  ),
-              ),
-            ].map((f) => (
-              <details key={f.question} name="faq">
-                <summary>
-                  {f.question}
-                  <Plus size={18} />
-                </summary>
-                <p>{f.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-        <Invitation {...{ booking, menus, settings, phone, wa }} />
-      </main>
+    <div
+      className={'site ' + (home ? 'homepage' : 'inside') + ' page-' + page.slice(1)}
+      onClick={navigate}
+    >
+      {intro && <Arrival skip={skip} />}
+      <Header {...{ settings, phone, page }} />
+      <main key={page}>{pages[page] || pages['/']}</main>
+      <DishDialog booking={booking} />
+      <Closing />
       <footer>
         <div>
           <Brand />
           <p>Vegetarian catering · {settings.serviceArea}</p>
         </div>
         <nav>
-          {[...links, ['faq', 'FAQs'], ['inquiry', 'Plan Your Event']].map(([id, title]) => (
-            <a href={'#' + id} key={id}>
+          {[...paths, ['/#faq', 'FAQs']].map(([id, title]) => (
+            <a href={id} key={id}>
               {title}
             </a>
           ))}
@@ -130,9 +254,13 @@ function PublicSite() {
           <a href={'mailto:' + settings.businessEmail}>{settings.businessEmail}</a>
           <WhatsApp href={wa}>WhatsApp</WhatsApp>
         </div>
-        <a href="#home" className="circle" aria-label="Back to top">
+        <button
+          onClick={() => window.scrollTo({ top: 0 })}
+          className="circle"
+          aria-label="Back to top"
+        >
           <ArrowUp />
-        </a>
+        </button>
       </footer>
       <div className="quick">
         <a className="call" href={phone} aria-label="Call Aggarwal Caterers">

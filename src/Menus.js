@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { choices, displays } from './Journey';
+import { Viewport } from './Viewport';
+import { useRef, useState } from 'react';
 import { ArrowRight, BookOpen, Search } from 'lucide-react';
 import { Label, Crest, Arrows, useSwipe } from './ui';
 import { showcaseEvents, getDishItems } from './content';
@@ -67,12 +69,13 @@ export function DishList({ menu, selected, toggle }) {
   );
 }
 
-export function Menus({ menus, booking, wa }) {
+export function Menus({ menus, booking, wa, full }) {
   const live = menus.length > 0;
   const pages = live ? menus : showcaseEvents;
   const [page, setPage] = useState(-1);
   const [back, setBack] = useState(false);
-  const [list, setList] = useState(false);
+  const [mode, setMode] = useState(full ? 0 : 1);
+  const Heading = full ? 'h1' : 'h2';
   const index = Math.min(page, pages.length - 1);
   const current = pages[Math.max(0, index)];
   const flip = (n) => {
@@ -106,92 +109,269 @@ export function Menus({ menus, booking, wa }) {
           </button>
         </>
       ) : (
-        <a className="link" href="#inquiry" onClick={() => choose(m)}>
+        <a className="link" href="/plan" onClick={() => choose(m)}>
           Request this menu <ArrowRight size={16} />
         </a>
       )}
     </div>
   );
   return (
-    <section id="menus" className="section split menus">
-      <div>
-        <Label>Our menus</Label>
-        <h2>
-          The Royal <em>Menu.</em>
-        </h2>
-        <p>
-          {live
-            ? 'Explore our packages, then select the dishes you’d like to serve.'
-            : 'Explore menus by occasion. We’ll share the full dish list and pricing with you directly.'}
-        </p>
-        <div className="actions">
-          <button
-            className="btn dark"
-            onClick={() => {
-              setList(false);
-              flip(index < 0 ? 0 : -1);
+    <section id="menus" className={'section menus mode-' + mode}>
+      <div className="menu-layout">
+        <div className="menu-intro">
+          <Label>Vegetarian dining</Label>
+          <Heading>
+            The Royal <em>Menu.</em>
+          </Heading>
+          <div className="modes">
+            {['3D Explorer', 'Menu Book', 'Browse all'].map((text, i) => (
+              <button key={text} aria-pressed={mode === i} onClick={() => setMode(i)}>
+                {text}
+              </button>
+            ))}
+          </div>
+          <p>
+            {live
+              ? 'Choose a menu to see its dishes and pricing. You can adjust your selection before sending an enquiry.'
+              : mode === 1
+                ? 'Turn the pages to explore different occasions. Ask us for a personalised dish list and pricing.'
+                : 'Explore culinary concepts for inspiration. Contact us for current dishes, availability and pricing.'}
+          </p>
+          {mode === 1 && (
+            <button className="btn dark" onClick={() => flip(index < 0 ? 0 : -1)}>
+              <BookOpen size={18} />
+              {index < 0 ? 'Open Menu' : 'Close Menu'}
+            </button>
+          )}
+          <a
+            className="link"
+            href={
+              wa +
+              '?text=' +
+              encodeURIComponent('Hello, could you please share your vegetarian catering menus?')
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
+            Request menus on WhatsApp <ArrowRight size={16} />
+          </a>
+        </div>
+        {mode !== 1 ? (
+          <Explore {...{ menus, booking, mode }} />
+        ) : (
+          <div className="book-stage" aria-label="Menu pages" role="group" tabIndex={0} {...swipe}>
+            <div className="book">
+              <Viewport type="book" settings={{ page: index }} />
+              <div className="page" aria-hidden={index < 0} inert={index < 0}>
+                {index >= 0 && details(current)}
+                {index >= 0 && <div key={index} className={'leaf ' + (back ? 'back' : '')} />}
+              </div>
+              <button
+                className={'cover' + (index >= 0 ? ' opened' : '')}
+                aria-label="Open menu book"
+                disabled={index >= 0}
+                onClick={(e) => {
+                  flip(0);
+                  e.currentTarget.closest('.book-stage').focus({ preventScroll: true });
+                }}
+              >
+                <Crest />
+                <span>Aggarwal Caterers</span>
+                <small>Vegetarian Menus</small>
+              </button>
+            </div>
+            <div className="book-nav">
+              <select
+                aria-label="Go to menu page"
+                value={index}
+                onChange={(e) => flip(Number(e.target.value))}
+              >
+                <option value={-1}>Cover</option>
+                {pages.map((m, i) => (
+                  <option value={i} key={i}>
+                    {i + 1} · {m.name || m.title}
+                  </option>
+                ))}
+              </select>
+              <Arrows move={move} first={index < 0} last={index === pages.length - 1} what="page" />
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Explore({ menus, booking, mode }) {
+  const rows = choices(menus);
+  const items = rows.length
+    ? rows
+    : menus.map((m) => [
+        m.name,
+        [m.description, m.pricePerPlate && m.pricePerPlate + ' / plate']
+          .filter(Boolean)
+          .join(' · '),
+        null,
+        m.docId,
+        'Packages',
+      ]);
+  const live = items.length > 0;
+  const catalogue = live
+    ? items
+    : displays.map(([title, text, id], i) => [
+        title,
+        text,
+        id,
+        null,
+        ['Rice', 'Mains', 'Sweets', 'Mains'][i],
+      ]);
+  const [category, setCategory] = useState('');
+  const [diet, setDiet] = useState('');
+  const [search, setSearch] = useState('');
+  const [position, setPosition] = useState(0);
+  const start = useRef();
+  const categories = [...new Set(catalogue.map((row) => row[4]))];
+  const diets = [...new Set(catalogue.flatMap((row) => row[5] || []))];
+  const visible = catalogue.filter(
+    (row) =>
+      (!diets.includes(diet) || row[5]?.includes(diet)) &&
+      (!categories.includes(category) || row[4] === category) &&
+      (!search || row.join(' ').toLowerCase().includes(search.trim().toLowerCase())),
+  );
+  const total = visible.length;
+  const current = ((position % total) + total) % total;
+  const move = (d) => setPosition((p) => p + d);
+  const swipe = useSwipe(move);
+  const item = visible[current];
+  const action = (row) =>
+    row[3] ? (
+      <button className="link" onClick={() => booking.openDetail(row[3])}>
+        Customise menu <ArrowRight size={16} />
+      </button>
+    ) : (
+      <a
+        className="link"
+        href="/plan"
+        onClick={() => {
+          booking.addPreference('Ask about ' + row[0]);
+          booking.go(0, false);
+        }}
+      >
+        Ask about {row[0]} <ArrowRight size={16} />
+      </a>
+    );
+  return (
+    <div className="explore">
+      <div className="search">
+        {mode === 2 && (
+          <>
+            <Search size={18} />
+            <input
+              aria-label="Search all dishes"
+              placeholder="Search dishes"
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPosition(0);
+              }}
+            />
+          </>
+        )}
+        {diets.length > 0 && (
+          <select
+            aria-label="Dietary preferences"
+            value={diets.includes(diet) ? diet : ''}
+            onChange={(e) => {
+              setDiet(e.target.value);
+              setPosition(0);
             }}
           >
-            <BookOpen size={18} />
-            {index < 0 ? 'Open Menu' : 'Close Menu'}
-          </button>
-          <button className="link" onClick={() => setList(!list)}>
-            {list ? 'Book view' : 'Browse all'}
-          </button>
-        </div>
-        <a
-          className="link"
-          href={
-            wa +
-            '?text=' +
-            encodeURIComponent('Hello, could you please share your vegetarian catering menus?')
-          }
-          target="_blank"
-          rel="noreferrer"
+            <option value="">All dietary options</option>
+            {diets.map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+          </select>
+        )}
+        <select
+          value={categories.includes(category) ? category : ''}
+          aria-label="Filter by course"
+          onChange={(e) => {
+            setCategory(e.target.value);
+            setPosition(0);
+          }}
         >
-          Request menus on WhatsApp <ArrowRight size={16} />
-        </a>
+          <option value="">All courses</option>
+          {categories.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
       </div>
-      {list ? (
-        <div className="catalog paper">{pages.map(details)}</div>
+      {!live && <small>Culinary concepts</small>}
+      {!total ? (
+        <p>No dishes match this search.</p>
+      ) : mode === 2 ? (
+        <div className="index-list">
+          {visible.map((row, i) => (
+            <details key={row[0] + i}>
+              <summary>
+                {row[2] != null && (
+                  <img loading="lazy" alt="" src={'/art/food' + row[2] + '.webp'} />
+                )}
+                {row[0]}
+                <span>+</span>
+              </summary>
+              <p>{row[1]}</p>
+              {action(row)}
+            </details>
+          ))}
+        </div>
       ) : (
-        <div className="book-stage" aria-label="Menu pages" role="group" tabIndex={0} {...swipe}>
-          <div className="book">
-            <div className="page" aria-hidden={index < 0} inert={index < 0}>
-              {index >= 0 && details(current)}
-              {index >= 0 && <div key={index} className={'leaf ' + (back ? 'back' : '')} />}
+        <div
+          className="lazy-susan"
+          tabIndex={0}
+          role="group"
+          aria-label="Rotate dishes"
+          {...swipe}
+          onPointerCancel={() => {
+            start.current = null;
+          }}
+          onPointerDown={(e) => {
+            start.current = e.pointerType === 'mouse' ? e.clientX : null;
+          }}
+          onPointerUp={(e) => {
+            if (typeof start.current === 'number' && Math.abs(e.clientX - start.current) > 35) {
+              move(Math.sign(start.current - e.clientX));
+              e.preventDefault();
+              start.current = 'drag';
+            } else start.current = null;
+          }}
+        >
+          <Viewport
+            type="explorer"
+            settings={{ position, total, textures: visible.map((row) => row[2]) }}
+            onPick={(offset) => {
+              if (start.current !== 'drag') move(offset);
+            }}
+          >
+            <div className="alternate">
+              <img
+                alt=""
+                src={'/art/' + (item[2] != null ? 'food' + item[2] : 'story2') + '.webp'}
+              />
             </div>
-            <button
-              className={'cover' + (index >= 0 ? ' opened' : '')}
-              aria-label="Open menu book"
-              disabled={index >= 0}
-              onClick={(e) => {
-                flip(0);
-                e.currentTarget.closest('.book-stage').focus({ preventScroll: true });
-              }}
-            >
-              <Crest />
-              <span>Aggarwal Caterers</span>
-              <small>Vegetarian Menus</small>
-            </button>
-          </div>
-          <div className="book-nav">
-            <select
-              aria-label="Go to menu page"
-              value={index}
-              onChange={(e) => flip(Number(e.target.value))}
-            >
-              <option value={-1}>Cover</option>
-              {pages.map((m, i) => (
-                <option value={i} key={i}>
-                  {i + 1} · {m.name || m.title}
-                </option>
-              ))}
-            </select>
-            <Arrows move={move} first={index < 0} last={index === pages.length - 1} what="page" />
+          </Viewport>
+          {total > 1 && <Arrows move={move} what="dish" />}
+          <div key={item[0] + current} aria-live="polite">
+            <small>
+              {current + 1} / {total} · {item[4]}
+            </small>
+            <h3>{item[0]}</h3>
+            <p>{item[1]}</p>
+            {action(item)}
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

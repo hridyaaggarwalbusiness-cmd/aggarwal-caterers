@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ArrowRight, Expand } from 'lucide-react';
+import { Expand } from 'lucide-react';
+import { Viewport } from './Viewport';
 import { Label, Arrows, Modal, useSwipe, reduced } from './ui';
-import { showcaseEvents } from './content';
 
 function Counter({ end }) {
   const el = useRef();
@@ -67,47 +67,6 @@ export function About() {
     </section>
   );
 }
-export function Services({ choose }) {
-  const [event, setEvent] = useState(null);
-  return (
-    <section id="services" className="section services">
-      <Label>Our Services</Label>
-      <h2>
-        For every <em>occasion.</em>
-      </h2>
-      <div className="arches">
-        {showcaseEvents.map((item) => (
-          <button key={item.title} onClick={() => setEvent(item)}>
-            <span className="arch">
-              <img loading="lazy" alt="" src={item.image} />
-            </span>
-            <span>
-              {item.title} <ArrowUpRight size={20} />
-            </span>
-          </button>
-        ))}
-      </div>
-      {event && (
-        <Modal title={event.title} close={() => setEvent(null)} className="service-detail">
-          <img src={event.image} alt="" />
-          <h3>{event.title}</h3>
-          <p>{event.text}</p>
-          <a
-            className="btn dark"
-            href="#inquiry"
-            onClick={() => {
-              choose(['Wedding', 'Corporate event', 'House party'][showcaseEvents.indexOf(event)]);
-              setEvent(null);
-            }}
-          >
-            Plan Your Event <ArrowRight size={18} />
-          </a>
-        </Modal>
-      )}
-    </section>
-  );
-}
-
 const inspiration = [
   { url: '/art/buffet.webp', title: 'Banquet service', category: 'Tables' },
   { url: '/art/occasion0.webp', title: 'Wedding flowers', category: 'Occasions' },
@@ -115,7 +74,52 @@ const inspiration = [
   { url: '/art/feast.webp', title: 'The feast', category: 'Food' },
   { url: '/art/occasion2.webp', title: 'An evening outdoors', category: 'Tables' },
 ];
-export function Gallery({ images }) {
+function Exhibition({ items, open }) {
+  const [position, set] = useState(0);
+  const move = (amount) => set((p) => p + amount);
+  const swipe = useSwipe(move);
+  const count = items.length;
+  const active = ((position % count) + count) % count;
+  const show = (i) => {
+    if (active === i) open(items[i]);
+    else move(((i - active + count + 3) % count) - 3);
+  };
+  return (
+    <div className="exhibition" role="group" aria-label="Styling studies" tabIndex={0} {...swipe}>
+      <Viewport type="salon" settings={{ position }} onPick={show}>
+        <div className="alternate">
+          <img src={items[active].url} alt="" />
+        </div>
+      </Viewport>
+      <div className="actions">
+        <button className="link" onClick={() => show(active)}>
+          {items[active].title} · Concept <Expand size={16} />
+        </button>
+        <Arrows what="study" move={move} />
+      </div>
+    </div>
+  );
+}
+export function Gallery({ images, standalone }) {
+  const Heading = standalone ? 'h1' : 'h2';
+  const collection = standalone
+    ? [
+        ...inspiration,
+        ...['story2', 'mood0', 'story1', 'mood1', 'mood2', 'mood3', 'story3'].map((id, i) => ({
+          url: '/art/' + id + '.webp',
+          title: [
+            'The counter',
+            'Haldi tones',
+            'Tempering spices',
+            'Mehendi greens',
+            'Sangeet lights',
+            'Reception',
+            'Table details',
+          ][i],
+          category: i === 2 ? 'Food' : i % 3 === 0 ? 'Tables' : 'Occasions',
+        })),
+      ]
+    : inspiration;
   const [filter, setFilter] = useState('All');
   const [index, setIndex] = useState(null);
   const [failed, setFailed] = useState([]);
@@ -123,9 +127,9 @@ export function Gallery({ images }) {
     ...images
       .filter((i) => i.url && !failed.includes(i.url))
       .map((i) => ({ ...i, category: 'Gallery' })),
-    ...inspiration,
+    ...collection,
   ];
-  const hasPhotos = all.length > inspiration.length;
+  const hasPhotos = all.length > collection.length;
   const categories = ['All', ...new Set(all.map((i) => i.category))];
   const items =
     filter === 'All' || !categories.includes(filter)
@@ -137,17 +141,27 @@ export function Gallery({ images }) {
   return (
     <section id="gallery" className="section gallery">
       <Label>Gallery</Label>
-      <h2>
+      <Heading>
         Celebration <em>inspiration.</em>
-      </h2>
+      </Heading>
       <p>
         {hasPhotos
           ? 'Explore our gallery and styling concepts.'
           : 'Concept images illustrating our approach to food and event styling.'}
       </p>
+      {standalone && filter === 'All' && (
+        <Exhibition
+          items={collection.slice(inspiration.length)}
+          open={(photo) => setIndex(items.indexOf(photo))}
+        />
+      )}
       <div className="filters">
         {categories.map((c) => (
-          <button key={c} aria-pressed={filter === c} onClick={() => setFilter(c)}>
+          <button
+            key={c}
+            aria-pressed={categories.includes(filter) ? filter === c : c === 'All'}
+            onClick={() => setFilter(c)}
+          >
             {c}
           </button>
         ))}
@@ -161,6 +175,10 @@ export function Gallery({ images }) {
               alt={image.title || image.caption || 'Catering gallery'}
               onError={() => setFailed((f) => [...f, image.url])}
             />
+            <span>
+              {image.title || image.caption}
+              {image.category !== 'Gallery' && ' · Concept'}
+            </span>{' '}
             <Expand size={22} />
           </button>
         ))}
