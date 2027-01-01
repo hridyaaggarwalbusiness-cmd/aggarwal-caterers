@@ -27,7 +27,7 @@ export const chapters = [
     'A spoonful of hot fat carries the scent of spices through a whole pot. The brief crackle of a tadka is the sound of that exchange.',
   ],
   [
-    'Layer by layer',
+    'Inside the handi',
     'A spoonful from the bottom of the handi brings up saffron rice, fried onions and little pockets of mint. Cashews give it crunch.',
   ],
   [
@@ -132,7 +132,16 @@ export function choices(menus) {
     });
   });
 }
-const photos = ['thali', 'surface3', 'story1', 'story1', 'occasion3', 'thali', 'palace', 'story2'];
+const photos = [
+  'thali',
+  'layer0',
+  'story1',
+  'storyboard1',
+  'storyboard2',
+  'feast',
+  'hall0',
+  'hall1',
+];
 export function Journey({ settings, menus, standalone = false }) {
   const root = useRef();
   const [manual] = useState(() => standalone || reduced());
@@ -271,19 +280,19 @@ export function Journey({ settings, menus, standalone = false }) {
           <img src="/art/lake.webp" alt="" fetchPriority="high" />
         </div>
         <div className="haze" />
-        {chapter >= 2 && chapter <= 4 && (
-          <img className="setshot flame" src="/art/storyboard1.webp" alt="" />
-        )}
-        {chapter >= 5 && (
+        {chapter <= 5 && (
           <>
-            <img className="setshot aisle" src="/art/hall0.webp" alt="" />
-            <img
-              className="setshot salon"
-              style={{ '--pan': ((index % 3) - 1) * -3 + '%' }}
-              src="/art/hall1.webp"
-              alt=""
-            />
+            <img className="setshot stone" src="/art/mat0.webp" alt="" />
+            <img className="setshot flame" src="/art/storyboard1.webp" alt="" />
           </>
+        )}
+        {chapter >= 4 && (
+          <img
+            className="setshot salon"
+            style={{ '--pan': ((index % 3) - 1) * -3 + '%' }}
+            src="/art/hall1.webp"
+            alt=""
+          />
         )}
         <div className="filament" />
         <div className="sculpture">

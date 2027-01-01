@@ -68,46 +68,50 @@ function bowl(materials, map, covered) {
         : materials.gold;
     (cover ? lid : base).add(part);
   });
-  // Shallow displacement keeps the food surface uneven at grazing angles.
-  const surface = new T.RingGeometry(0.0001, 0.91, 48, 12);
-  const points = surface.attributes.position;
-  for (let i = 0; i < points.count; i++) {
-    const x = points.getX(i),
-      y = points.getY(i);
-    const mound = 1 - (x * x + y * y) / (0.91 * 0.91);
-    points.setZ(
-      i,
-      (covered ? 0.074 : 0.12) * mound + 0.014 * mound * Math.sin(31 * x) * Math.cos(21 * y),
-    );
-  }
-  surface.computeVertexNormals();
-  const top = add(
-    base,
-    surface,
-    new T.MeshStandardMaterial({
-      map,
-      bumpMap: map,
-      bumpScale: 0.016,
-      roughness: 0.9,
-      color: 0xd8c6b6,
-    }),
-    0.802,
-  );
+  const top = map
+    ? add(
+        base,
+        materials.shapes.get(map.name),
+        new T.MeshStandardMaterial({
+          map,
+          bumpMap: map,
+          bumpScale: 0.012,
+          roughness: 0.68,
+          color: 0xeee3d7,
+        }),
+        0.813,
+      )
+    : new T.Group();
+  if (map) serveDish(top, materials, map);
   top.rotation.x = -PI / 2;
   base.userData.surface = top;
   return { base, lid, top };
 }
-function spices(scene, texture) {
-  return Array.from({ length: 21 }, (_, i) => {
-    const spice = new T.Sprite(
-      new T.SpriteMaterial({
-        map: texture('layer' + (i % 2)),
-        depthWrite: false,
-        transparent: true,
+// Compress the food below a closed lid, then restore its profile as the lid lifts.
+function serveDish(top, materials, map, open = 1) {
+  if (top.userData.dish !== map.name) {
+    top.geometry = materials.shapes.get(map.name);
+    top.userData.dish = map.name;
+    top.material.map = top.material.bumpMap = map;
+    top.material.roughness = ['Dish2', 'Dish3', 'Dish7'].includes(map.name) ? 0.44 : 0.7;
+  }
+  top.scale.z = 0.25 + 0.75 * T.MathUtils.smoothstep(open, 0, 0.32);
+}
+function spices(scene, texture, m) {
+  return ['Anise', 'Coriander', 'Coriander'].map((key, i) => {
+    const map = texture(i ? 'layer1' : 'layer0');
+    const spice = new T.Mesh(
+      m.shapes.get(key),
+      new T.MeshStandardMaterial({
+        map,
+        bumpMap: map,
+        bumpScale: 0.007,
+        roughness: i ? 0.71 : 0.58,
+        side: T.DoubleSide,
       }),
     );
     scene.add(spice);
     return spice;
   });
 }
-export { add, rim, shadow, bowl, spices, hammer };
+export { add, rim, shadow, bowl, spices, hammer, serveDish };

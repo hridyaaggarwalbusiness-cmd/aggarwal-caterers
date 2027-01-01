@@ -142,8 +142,8 @@
   margin: 2.1svh 0;
   letter-spacing: -0.055em;
   text-shadow: 0 4px 35px #0004;
-  transform: translateY(calc(var(--depart) * -15svh)) scale(calc(1 + var(--depart) * 0.3));
-  opacity: calc(1 - var(--depart) * 1.7);
+  transform: translateY(calc(var(--depart) * -2svh)) scale(calc(1 - var(--depart) * 0.12));
+  opacity: clamp(0, calc((0.52 - var(--progress)) * 4.6), 1);
 }
 .site .frame-0 h1 em {
   color: #ffe1ae;

@@ -272,3 +272,20 @@ test('reduced-motion tasting controls add a removable preference to the planner'
   expect(chip).not.toBeInTheDocument();
   expect(createCateringInquiry).not.toHaveBeenCalled();
 });
+
+test('the kitchen and wedding sequences expose one shot on forward and reverse navigation', () => {
+  render(<App />);
+  for (const [selector, control] of [
+    ['.kitchen', 'kitchen scene'],
+    ['.wedding-tour', 'function'],
+  ]) {
+    const frames = document.querySelector(selector).querySelectorAll('.scene-window');
+    const visible = () =>
+      Array.from(frames).filter((node) => node.getAttribute('aria-hidden') === 'false');
+    expect(visible()).toEqual([frames[0]]);
+    click('Next ' + control);
+    expect(visible()).toEqual([frames[1]]);
+    click('Previous ' + control);
+    expect(visible()).toEqual([frames[0]]);
+  }
+});

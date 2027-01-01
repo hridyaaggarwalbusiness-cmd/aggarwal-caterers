@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useSceneClock, Viewport } from './Viewport';
+import { useSceneClock, Viewport, SceneFrames } from './Viewport';
 import { Arrows, Label, reduced, useSwipe } from './ui';
 import { displays } from './Journey';
 
@@ -77,28 +77,28 @@ function Sequence({ dining = false }) {
           />
         ) : (
           <>
-            {[0, 1, 2].map((i) => (
-              <img
-                className="still"
-                key={i}
-                style={{ '--i': i }}
-                loading="lazy"
-                alt=""
-                src={'/art/storyboard' + i + '.webp'}
-              />
-            ))}
-            {!manual && index === 0 && (
+            <SceneFrames
+              index={index}
+              manual={manual}
+              frames={[
+                ['storyboard0', 'Seasoning a copper pan'],
+                ['storyboard1', 'Spices sizzling in hot ghee'],
+                ['storyboard2', 'Freshly steamed rice'],
+              ]}
+            />
+            {!manual && (
               <Viewport type="reflection" className="reflection" clock={clock} settings={{}} />
             )}
-            <div className="mist" />
           </>
         )}
         <div className="film-copy">
           <Label>
             {dining ? 'At the table' : 'Kitchen illustrations'} · 0{index + 1} / 03
           </Label>
-          <h2>{title}</h2>
-          <p>{copy}</p>
+          <div key={title} className="scene-caption">
+            <h2>{title}</h2>
+            <p>{copy}</p>
+          </div>
           <Arrows {...arrows} what={dining ? 'place setting' : 'kitchen scene'} />
         </div>
       </div>

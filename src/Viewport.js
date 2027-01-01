@@ -80,6 +80,7 @@ export function Viewport({ type, clock, settings = {}, className = '', children,
       frame,
       last = 0,
       release,
+      sharpen,
       ratio = 1,
       slow = 0;
     const wake = () => {
@@ -87,6 +88,7 @@ export function Viewport({ type, clock, settings = {}, className = '', children,
     };
     const clean = () => {
       if (!disposed) setReady(false);
+      clearTimeout(sharpen);
       api.current?.dispose();
       api.current = null;
       cancelAnimationFrame(frame);
@@ -111,7 +113,14 @@ export function Viewport({ type, clock, settings = {}, className = '', children,
         Math.min(0.15, elapsed / 1000),
         ratio,
       );
+      clearTimeout(sharpen);
       if (motion) wake();
+      // Restore texture detail after a constrained GPU finishes the scroll.
+      else if (ratio < 1)
+        sharpen = setTimeout(() => {
+          if (!visible || disposed || document.hidden || frame) return;
+          api.current?.draw(params.current, clock?.current, last * 0.001, 0, 1);
+        }, 220);
     }
     async function init() {
       if (creating || api.current || disposed || !near) return;
@@ -119,7 +128,7 @@ export function Viewport({ type, clock, settings = {}, className = '', children,
       try {
         const { makeView, getHandi } = await import('./world');
         const model = ['tour', 'decor', 'plan', 'explorer', 'reflection'].includes(type)
-          ? await getHandi()
+          ? await getHandi(type)
           : null;
         if (disposed || !near) return;
         const context = canvas.getContext('webgl2', {
@@ -211,6 +220,46 @@ export function Viewport({ type, clock, settings = {}, className = '', children,
           if (picked != null) onPick?.(picked);
         }}
       />
+    </div>
+  );
+}
+
+// Finish the camera move even if scrolling stops at the chapter boundary.
+// The two edges travel together. The image moves more slowly inside its crop.
+export function SceneFrames({ frames, index, manual = false }) {
+  // Transformed slides can be several screens outside the native lazy-load
+  // threshold. Warm the entire short sequence as its stage approaches.
+  const stage = useRef();
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: '900px' },
+    );
+    observer.observe(stage.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={stage} className={'scene-frames' + (manual ? ' fixed-frames' : '')}>
+      {frames.map(([name, alt], i) => (
+        <div
+          key={name}
+          className="scene-window"
+          aria-hidden={i !== index}
+          style={{ '--offset': i - index, '--frame': i }}
+        >
+          <img
+            alt={alt}
+            loading={near ? 'eager' : 'lazy'}
+            decoding="async"
+            src={'/art/' + name + '.webp'}
+          />
+        </div>
+      ))}
     </div>
   );
 }

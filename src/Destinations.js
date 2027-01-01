@@ -3,7 +3,7 @@ import { ArrowUpRight, ArrowRight, Phone, Mail, Plus } from 'lucide-react';
 import { Label, WhatsApp, Crest, reduced, Arrows } from './ui';
 import { showcaseEvents } from './content';
 import { About } from './Portfolio';
-import { Viewport, useSceneClock } from './Viewport';
+import { Viewport, useSceneClock, SceneFrames } from './Viewport';
 
 function Emblem() {
   return (
@@ -225,16 +225,11 @@ function WeddingJourney({ booking }) {
     <div className={'wedding-tour' + (still ? ' manual' : '')} ref={root}>
       <section className="ritual night" style={{ '--light': color }}>
         <div className="ceremony">
-          {functions.map(([title, file], j) => (
-            <img
-              key={file}
-              loading="lazy"
-              style={{ '--step': j }}
-              className={i === j ? 'active' : ''}
-              src={'/art/' + file + '.webp'}
-              alt={title + ' styling concept'}
-            />
-          ))}
+          <SceneFrames
+            index={i}
+            manual={still}
+            frames={functions.map(([name, file]) => [file, name + ' styling concept'])}
+          />
         </div>
         <div className="marigolds" aria-hidden="true">
           {Array.from({ length: 16 }, (_, n) => (
@@ -250,9 +245,11 @@ function WeddingJourney({ booking }) {
         </div>
         <div className="ritual-copy">
           <Label>Wedding catering · 0{i + 1} / 05</Label>
-          <Heading>{name}</Heading>
-          <h3>{caption}</h3>
-          <p>{copy}</p>
+          <div className="scene-caption" key={name}>
+            <Heading>{name}</Heading>
+            <h3>{caption}</h3>
+            <p>{copy}</p>
+          </div>
           <Link
             to="/plan"
             action={() => {

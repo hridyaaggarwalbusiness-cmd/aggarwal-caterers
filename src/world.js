@@ -1,15 +1,49 @@
-import { add, rim, shadow, bowl, hammer, spices } from './feast';
+import { add, rim, shadow, bowl, hammer, spices, serveDish } from './feast';
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-let handi;
-export function getHandi() {
-  return (handi ??= new GLTFLoader()
-    .loadAsync('/art/handi.glb')
-    .then((asset) => asset.scene)
-    .catch((e) => {
-      handi = null;
-      throw e;
-    }));
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+const assetsByName = new Map();
+function loadMesh(file) {
+  if (!assetsByName.has(file)) {
+    const request = new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .loadAsync('/art/' + file + '.glb')
+      .then((asset) => asset.scene)
+      .catch((error) => {
+        assetsByName.delete(file);
+        throw error;
+      });
+    assetsByName.set(file, request);
+  }
+  return assetsByName.get(file);
+}
+export async function getHandi(type) {
+  const [vessel, cuisine] = await Promise.all([
+    loadMesh('handi'),
+    type === 'reflection' ? null : loadMesh('cuisine'),
+  ]);
+  return { vessel, cuisine };
+}
+
+// The model builder uses a common projection in the XY plane. Keep the
+// original WebP maps external so the accessible menu can reuse them.
+function foodModels(cuisine) {
+  const models = new Map();
+  cuisine?.traverse((node) => {
+    if (!node.isMesh) return;
+    const geometry = node.geometry.clone(),
+      pos = geometry.attributes.position;
+    const uv = new Float32Array(pos.count * 2);
+    const scale = node.name.startsWith('Dish') ? 1 / 1.83 : 1;
+    for (let i = 0; i < pos.count; i++) {
+      uv[2 * i] = 0.5 + pos.getX(i) * scale;
+      uv[2 * i + 1] = 0.5 + pos.getY(i) * scale;
+    }
+    geometry.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    geometry.computeVertexNormals();
+    models.set(node.name, geometry);
+  });
+  return models;
 }
 
 const { lerp: mix, smoothstep: smooth } = T.MathUtils;
@@ -194,7 +228,7 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
 
   const ambient = atmosphere(scene);
   const vapor = steam(scene);
-  const ingredients = tour ? spices(scene, texture) : [];
+  const ingredients = tour ? spices(scene, texture, m) : [];
 
   const ledHalo = group(hero, 0, 0.38, -1.3);
   ledHalo.rotation.x = 1.57 - 0.24;
@@ -205,22 +239,14 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
   );
   const cooking = bowl(m, foods[1], true);
   scene.add(cooking.base);
-  const layers = group(scene);
-  const stack = tour
-    ? [2, 3, 2, 3].map((id, i) => {
-        const sprite = new T.Sprite(
-          new T.SpriteMaterial({
-            map: texture('layer' + id),
-            transparent: true,
-            depthWrite: false,
-          }),
-        );
-        sprite.scale.setScalar(1.93 - i * 0.13);
-        layers.add(sprite);
-        return sprite;
-      })
-    : [];
   const trays = group(scene);
+  const platter = tour ? group(scene) : null;
+  if (platter) {
+    add(platter, new T.CylinderGeometry(2.8, 2.72, 0.12, 96), m.marble, -0.06);
+    rim(platter, 2.79, 0, 0.027, m.gold);
+    rim(platter, 2.68, 0.001, 0.008, m.gold);
+    shadow(platter, -0.13, 8);
+  }
   const feast = Array.from({ length: 6 }, (_, i) => {
     const b = bowl(m, foods[[0, 2, 4, 5, 6, 7][i]], false);
     trays.add(b.base);
@@ -289,7 +315,7 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     const smoothK = staticFrame ? 1 : 1 - Math.exp(-dt * 8);
     const focus = params.focus ?? -1;
     const selected = focus >= 0;
-    variation = mix(variation, position, smoothK);
+    variation = params.follow ? position : mix(variation, position, smoothK);
     const targetRotation = explorer ? ((params.angle || 0) * PI) / 2 : 0;
     rotation = mix(rotation, targetRotation, smoothK);
     const travel = position - variation;
@@ -298,7 +324,7 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     magnify = mix(magnify, p < 0.5 && selected ? 1 : 0, smoothK);
     lift = mix(lift, p > 6.5 && selected ? 1 : 0, smoothK);
     const gather = smooth(p, 1.95, 3.13),
-      layersUp = smooth(p, 3.12, 3.94) * (1 - smooth(p, 4.02, 4.89)),
+      closeup = smooth(p, 3.12, 3.94) * (1 - smooth(p, 4.02, 4.89)),
       overhead = smooth(p, 4.1, 5) * (1 - smooth(p, 5, 5.95));
     const serve = smooth(p, 5.93, 7),
       ballroom = smooth(p, 5.25, 6);
@@ -307,8 +333,8 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     const r =
       10 -
       5.6 * smooth(p, 0.06, 1.5) +
-      1.6 * gather +
-      layersUp * 1.9 +
+      1.6 * gather -
+      closeup * 1.05 +
       overhead * 4.8 +
       ballroom * 10.5 -
       serve * (6.65 + lift * 2.46);
@@ -326,21 +352,22 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
               ? 10.7
               : r) / Math.min(1, camera.aspect);
     const tilt = explorer
-      ? 0.52
+      ? 0.54
       : decor
         ? 0.42
         : plan
           ? 0.22
           : 0.264 +
             0.08 * gather +
-            overhead * 1.07 -
+            overhead * 1.07 +
+            0.33 * closeup -
             0.12 * ballroom +
             0.012 * serve +
             lift * 0.206;
     const a =
       0.043 * x +
       0.44 * sin(p * PI * 0.78) * sin((Math.min(p, 6) * PI) / 6) +
-      0.35 * layersUp +
+      0.35 * closeup +
       0.16 * travel +
       glide * 1.3 +
       lift * 0.12 +
@@ -357,76 +384,53 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
       d * sin(tilt) + y * 0.15,
       d * cos(tilt) * cos(a),
     );
-    camera.lookAt(centerX, 0.92 * ballroom - 1.04 * serve + 0.28 * layersUp, 0);
+    camera.lookAt(centerX, 0.92 * ballroom - 1.04 * serve + 0.14 * closeup, 0);
     ambient.material.uniforms.time.value = time;
     ambient.rotation.z = p * 0.21;
     ambient.visible = tour;
-    hero.visible = p < 0.71;
+    hero.visible = p < 0.38;
     ledHalo.rotation.x = 0.51;
     ledHalo.position.y = -0.27;
     ledHalo.scale.z = 0.55;
 
-    ledHalo.scale.setScalar(1.23 + smooth(p, 0, 0.7) * 1.8 + magnify * 0.085);
+    ledHalo.scale.setScalar(1.23 * (1 - smooth(p, 0, 0.38)) + magnify * 0.085);
     ledHalo.rotation.y = 0.04 * sin(time * 0.54);
     const landing = 1 - smooth(p, 0.04, 0.49);
-    const meal = smooth(p, 2.42, 3) * (1 - smooth(p, 5.2, 6.08));
-    const palSize = landing + meal;
+
     base.visible = landing > 0.01;
-    base.scale.setScalar(Math.max(0.001, palSize * (explorer ? 0.98 : 1)));
-    base.position.y = -1.03 - (1 - palSize) * 1.5 + 0.23 * overhead;
+    base.scale.setScalar(Math.max(0.001, landing));
+    base.position.y = -1.03 - (1 - landing) * 1.5 + 0.23 * overhead;
+    // Move a single pod past the lens, with foliage at a different depth.
+    const reveal = smooth(p, 0.12, 0.62),
+      leave = smooth(p, 1.42, 2.86);
     ingredients.forEach((o, i) => {
-      const u = i * 2.39996 + time * 0.028;
-      const depth = i % 4;
-      const path = smooth(p, 0, 1);
-      const vanish = smooth(p, 2.25 + depth * 0.09, 2.94 + depth * 0.07);
-      const dist = (1.14 + (i % 5) * 0.29 + 0.57 * sin(p * 3 + i)) * (1 - vanish);
-      const big = i === 2 ? 1 - smooth(p, 1.03, 1.66) : 0;
-      const a = u + p * 1.06;
-      const lift = sin(vanish * PI);
-      const before = i < 7;
-      const angle = [0.48, 2.47, 1.93, 0.94, 2.89, 0.14, 1.21][i] || 0;
-      o.visible = tour && p < 3.16 && (path > 0 || before);
+      const size = reveal * (1 - leave);
+      o.visible = size > 0.001;
       if (!o.visible) return;
+      const side = i === 1 ? -1 : 1;
       o.position.set(
-        mix(2.74 * cos(angle), cos(a) * dist * (1 - big), path),
-        mix(
-          0.08 + 2.12 * sin(angle) + 0.09 * sin(time + i),
-          sin(a) * dist * (1 - big) + lift * 0.55 - 0.25 * vanish,
-          path,
-        ),
-        mix(
-          0.4 * sin(u) + 0.25,
-          (((i % 7) - 3) * 0.77 + (p - 1) * 2.95) * (1 - big) * (1 - vanish) + big * 1.72,
-          path,
-        ),
+        i ? side * (1.5 + 0.55 * cos(p * 2 + i)) : sin(p * 3) * 0.16,
+        i ? 0.64 * sin(i + p * 2) : 0.14 - 0.75 * leave,
+        i ? -0.55 : 0.25 + 0.36 * sin(p * 2),
       );
-      o.material.rotation = i * 1.07 + p * 1.67 + time * 0.123;
-      o.scale.setScalar(
-        Math.max(0.001, mix(before ? 0.42 : 0, 0.62 + big * 1.28, path) * (1 - vanish)),
+      o.rotation.set(
+        -0.28 + 0.36 * sin(2 * p + i),
+        0.72 * sin(p * 2.9 + i) + 0.1 * x,
+        i * 1.9 + 0.83 * p + 0.045 * sin(time * 0.7),
       );
+      o.scale.setScalar(size * (i ? 0.89 : 1.91 + 1.1 * (1 - smooth(p, 0.45, 1))));
     });
-    const cooked = smooth(p, 2.25, 3) * (1 - smooth(p, 5, 5.44));
+    const cooked = smooth(p, 2.06, 2.93) * (1 - smooth(p, 5, 5.44));
     const factor = explorer ? 0.04 : magnify * 1.34 + cooked * (1.32 - overhead * 0.68);
     cooking.base.visible = factor > 0.05;
     cooking.lid.visible = false;
     cooking.base.scale.setScalar(factor);
     cooking.base.position.y = explorer
       ? -2
-      : -0.97 + 0.22 * overhead - 0.64 * layersUp + magnify * 0.16;
+      : -0.97 + 0.22 * overhead + 0.04 * closeup + magnify * 0.16;
     cooking.base.rotation.y = p * 0.56 + magnify * 0.48;
-    cooking.top.material.map = cooking.top.material.bumpMap = foods[p < 1 ? featured : 1];
-    cooking.top.rotation.z = 0.06 * sin(time * 0.8) + p * 0.02;
-    layers.visible = cooked > 0.02 && !explorer;
-    layers.position.y = cooking.base.position.y + factor * 0.81;
-    layers.scale.setScalar(factor);
-    stack.forEach((l, i) => {
-      l.position.y = i * 0.021 + layersUp * (0.27 + i * 0.39);
-      l.material.opacity = smooth(layersUp, 0.09, 0.6);
-      l.position.x = sin(i * 3 + p) * layersUp * 0.095;
-      l.material.rotation = sin(i + p) * 0.12;
-      l.scale.x = (i === 2 ? -1 : 1) * l.scale.y;
-    });
-    spark.intensity = 4 * cooked * (1 - overhead) * (0.84 + 0.16 * sin(time * 7));
+    serveDish(cooking.top, m, foods[p < 1 ? featured : 1]);
+    spark.intensity = 1.1 * cooked * (1 - overhead) * (0.84 + 0.16 * sin(time * 7));
     vapor.visible = cooked > 0.05 || lift > 0.045 || magnify > 0.02;
     vapor.material.uniforms.time.value = time;
     vapor.material.uniforms.strength.value = lift || 0.92 * (cooked * (1 - overhead) + magnify);
@@ -434,6 +438,13 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     vapor.quaternion.copy(camera.quaternion);
     trays.visible = p > 4.06 && p < 6;
     trays.position.y = -0.78;
+    if (platter) {
+      const appear = smooth(p, 4.02, 4.7) * (1 - smooth(p, 5.05, 5.48));
+      platter.visible = appear > 0.001;
+      platter.scale.setScalar(appear);
+      platter.position.y = trays.position.y - 0.01;
+      platter.rotation.y = p * 0.13;
+    }
     const slots = explorer ? Math.min(params.total, 6) : 6;
     const origin = explorer ? Math.round(variation) : 0;
     trays.rotation.y = explorer ? (-variation * circle) / slots : p * 1.45;
@@ -441,14 +452,14 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
       if (!trays.visible) return;
       const th = (i * circle) / slots;
       const k = smooth(p, 4.07 + i * 0.08, 4.56 + i * 0.08) * (1 - smooth(p, 5.05, 5.48));
-      const dist = 1.84 + (1 - k) * (p > 5 ? -1.7 : 2.34);
+      const dist = (params.showcase ? 2.23 : 1.84) + (1 - k) * (p > 5 ? -1.7 : 2.34);
       const front = explorer ? Math.pow((cos(th + trays.rotation.y) + 1) * 0.5, 6) : 0;
       mesh.scale.setScalar(
-        ((params.showcase ? 0.57 : 0.76) + front * (params.showcase ? 0.56 : 0.22)) * k,
+        ((params.showcase ? 0.49 : 0.76) + front * (params.showcase ? 0.65 : 0.22)) * k,
       );
       mesh.position.set(
         dist * sin(th),
-        (1 - k) * 1.24 + front * 0.19,
+        (1 - k) * 1.24 + front * 0.04,
         dist * cos(th) + front * 0.18,
       );
       mesh.userData.pick = i;
@@ -462,7 +473,7 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
           params.textures[(((origin + offset) % params.total) + params.total) % params.total];
         top.visible = id != null;
 
-        top.material.map = top.material.bumpMap = foods[id ?? 0];
+        serveDish(top, m, foods[id ?? 0]);
         mesh.visible = i < params.total;
       }
     });
@@ -494,7 +505,7 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
           (!decor || i === params.course % 3);
         base.visible = !tour || i < (params.textures?.length || 3);
         top.visible = f !== null;
-        top.material.map = top.material.bumpMap = foods[f ?? i];
+        serveDish(top, m, foods[f ?? i], lid.visible ? level : 1);
         base.rotation.y = (i - 1) * 0.447 + level * 0.47;
         base.position.z = cos((i - 1) * 0.447) * 5 - 6 + level * 0.85;
         base.position.y = -0.42 + level * 0.34;
@@ -706,6 +717,7 @@ export function makeView(type, canvas, context, request, ready, model) {
     pending++;
     const tex = loader.load('/art/' + url + '.webp', loaded, undefined, loaded);
     tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     assets.set(url, tex);
     return tex;
   }
@@ -720,18 +732,21 @@ export function makeView(type, canvas, context, request, ready, model) {
   };
   // Each renderer owns one set of buffers, shared between its vessels.
   if (model) {
-    const local = model.clone();
+    const local = model.vessel.clone();
     local.traverse((node) => {
       if (node.isMesh) node.geometry = node.geometry.clone();
     });
-    Object.defineProperty(m, 'model', { value: local });
+    Object.defineProperties(m, {
+      model: { value: local },
+      shapes: { value: foodModels(model.cuisine) },
+    });
   }
   const light = new T.HemisphereLight(0xfff3df, 0x9c6445, 1.18);
   scene.add(light);
-  const key = new T.DirectionalLight(0xffedce, 2.15);
+  const key = new T.DirectionalLight(0xfff5e6, 1.76);
   key.position.set(4, 7, 4);
   scene.add(key);
-  const edge = new T.DirectionalLight(0xffb672, 2.95);
+  const edge = new T.DirectionalLight(0xffdcab, 2.13);
   edge.position.set(-4, 3, -3);
   scene.add(edge);
   let foods;
@@ -759,7 +774,7 @@ export function makeView(type, canvas, context, request, ready, model) {
         side: T.DoubleSide,
       });
     m.trim = metal(trim, 0xf6c490, 0.44);
-    m.copper = metal(texture('surface2'), 0xffb481, 0.29, bumps);
+    m.copper = metal(texture('surface2'), 0xe6ad89, 0.38, bumps);
     m.brass = metal(trim, 0xffe5b3, 0.32);
     m.marble = new T.MeshStandardMaterial({
       map: mar,
@@ -769,7 +784,10 @@ export function makeView(type, canvas, context, request, ready, model) {
       side: T.DoubleSide,
     });
     m.jali = metal(jali, 0xb68f62, 0.53);
-    if (type !== 'reflection') foods = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => texture('food' + i));
+    if (type !== 'reflection')
+      foods = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+        Object.assign(texture('food' + i), { name: 'Dish' + i }),
+      );
   }
   const update = ({ book: binding, salon, seal, reflection }[type] || feastScene)({
     scene,
@@ -808,7 +826,8 @@ export function makeView(type, canvas, context, request, ready, model) {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return false;
-      const scale = Math.min(1.55, window.devicePixelRatio, 1080 / Math.max(w, h)) * ratio;
+      if (type === 'reflection' && state?.p > 0.42) return false;
+      const scale = Math.min(1.65, window.devicePixelRatio, 1480 / Math.max(w, h)) * ratio;
       if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
         renderer.setSize(Math.round(w * scale), Math.round(h * scale), false);
         camera.aspect = w / h;
@@ -834,7 +853,11 @@ export function makeView(type, canvas, context, request, ready, model) {
     },
     dispose() {
       stopped = true;
-      const resources = new Set([...assets.values(), ...Object.values(m)]);
+      const resources = new Set([
+        ...assets.values(),
+        ...Object.values(m),
+        ...(m.shapes?.values() || []),
+      ]);
       scene.traverse((node) => {
         if (node.geometry) resources.add(node.geometry);
         if (node.material) resources.add(node.material);
