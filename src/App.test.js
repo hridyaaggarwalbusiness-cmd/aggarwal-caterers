@@ -256,3 +256,19 @@ test('visitors can remove a concept from a draft without sending an enquiry', ()
   expect(screen.getByLabelText('Enquiry summary')).not.toHaveTextContent('Saffron rice');
   expect(createCateringInquiry).not.toHaveBeenCalled();
 });
+
+test('reduced-motion tasting controls add a removable preference to the planner', () => {
+  render(<App />);
+  click('Next kitchen scene');
+  expect(screen.getByText('Listen for the crackle.')).toBeVisible();
+  click('Next tasting');
+  click('Rotate dish ↻');
+  click('Ask about Dahi papdi chaat');
+  click('Continue');
+  click('Continue');
+  const controls = within(document.querySelector('#invitation'));
+  const chip = controls.getByRole('button', { name: 'Ask about Dahi papdi chaat' });
+  fireEvent.click(chip);
+  expect(chip).not.toBeInTheDocument();
+  expect(createCateringInquiry).not.toHaveBeenCalled();
+});

@@ -116,7 +116,11 @@ export function Menus({ menus, booking, wa, full }) {
     </div>
   );
   return (
-    <section id="menus" className={'section menus mode-' + mode}>
+    <section
+      id="menus"
+      style={{ '--cloth': "url('/art/story3.webp')" }}
+      className={'section menus mode-' + mode}
+    >
       <div className="menu-layout">
         <div className="menu-intro">
           <Label>Vegetarian dining</Label>

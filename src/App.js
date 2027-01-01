@@ -10,7 +10,6 @@ import { ReviewSystem } from './Reviews';
 import { Label, WhatsApp, Brand, reduced } from './ui';
 import {
   Gathering,
-  Craft,
   AboutPage,
   Occasions,
   Wedding,
@@ -30,7 +29,9 @@ import {
 import './App.css';
 import './Journey.css';
 import './Palace.css';
+import { Kitchen, Tasting, Dining, Service } from './Film';
 import './Lake.css';
+import './Film.css';
 
 const AdminApp = lazy(() => import('./AdminApp'));
 const paths = [...links, ...destinations];
@@ -161,12 +162,14 @@ function PublicSite() {
     '/': (
       <>
         <Journey {...props} />
+        <Kitchen />
+        <Tasting {...props} />
+        <Wedding {...props} full />
+        <Dining />
         {menu}
+        <Service />
         <Story />
         <Occasions {...props} />
-        <Wedding {...props} />
-        <CounterGuide />
-        <Craft />
         <Process />
         {portfolio}
         {feedback}

@@ -205,10 +205,11 @@ const functions = [
   ],
 ];
 function WeddingJourney({ booking }) {
+  const Heading = window.location.pathname.startsWith('/weddings') ? 'h1' : 'h2';
   const root = useRef();
   const [i, set] = useState(0);
   const [still] = useState(() => reduced() || window.matchMedia?.('(max-height: 640px)').matches);
-  const clock = useSceneClock(root, 4, set, !still);
+  useSceneClock(root, 4, set, !still);
   function move(n) {
     if (still) return set(n);
     const el = root.current;
@@ -227,15 +228,29 @@ function WeddingJourney({ booking }) {
           {functions.map(([title, file], j) => (
             <img
               key={file}
+              loading="lazy"
+              style={{ '--step': j }}
               className={i === j ? 'active' : ''}
               src={'/art/' + file + '.webp'}
               alt={title + ' styling concept'}
             />
           ))}
         </div>
+        <div className="marigolds" aria-hidden="true">
+          {Array.from({ length: 16 }, (_, n) => (
+            <i
+              key={n}
+              style={{
+                left: ((n * 43) % 99) + '%',
+                animationDelay: -n * 1.73 + 's',
+                animationDuration: 7 + (n % 5) + 's',
+              }}
+            />
+          ))}
+        </div>
         <div className="ritual-copy">
           <Label>Wedding catering · 0{i + 1} / 05</Label>
-          <h1>{name}</h1>
+          <Heading>{name}</Heading>
           <h3>{caption}</h3>
           <p>{copy}</p>
           <Link
@@ -250,18 +265,6 @@ function WeddingJourney({ booking }) {
           </Link>
           <Arrows move={(d) => move(i + d)} what="function" first={!i} last={i === 4} />
         </div>
-        <Viewport
-          type="decor"
-          clock={clock}
-          settings={{
-            ritual: true,
-            manual: still ? i : null,
-            angle: i * 0.6,
-            color,
-            course: i,
-            live: i === 4,
-          }}
-        />
         <div className="ritual-tabs">
           {functions.map(([title], j) => (
             <button key={title} aria-current={i === j ? 'step' : undefined} onClick={() => move(j)}>
@@ -414,11 +417,12 @@ export function Contact({ settings, wa, phone, full }) {
 export function Closing() {
   return (
     <section className="finale night">
-      <Art name="buffet" />
+      <Art name="lake" />
+      <Art name="hall1" />
       <div>
         <Crest />
         <h2>
-          The table <em>awaits.</em>
+          Your Celebration <em>Awaits.</em>
         </h2>
         <Link to="/plan" button>
           Plan Your Event

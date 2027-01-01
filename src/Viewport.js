@@ -117,7 +117,10 @@ export function Viewport({ type, clock, settings = {}, className = '', children,
       if (creating || api.current || disposed || !near) return;
       creating = true;
       try {
-        const { makeView } = await import('./world');
+        const { makeView, getHandi } = await import('./world');
+        const model = ['tour', 'decor', 'plan', 'explorer', 'reflection'].includes(type)
+          ? await getHandi()
+          : null;
         if (disposed || !near) return;
         const context = canvas.getContext('webgl2', {
           alpha: true,
@@ -125,9 +128,16 @@ export function Viewport({ type, clock, settings = {}, className = '', children,
           powerPreference: 'high-performance',
         });
         if (!context) return;
-        api.current = makeView(type, canvas, context, wake, () => {
-          if (!disposed && near) setReady(true);
-        });
+        api.current = makeView(
+          type,
+          canvas,
+          context,
+          wake,
+          () => {
+            if (!disposed && near) setReady(true);
+          },
+          model,
+        );
         wake();
       } catch (error) {
         if (!disposed) {

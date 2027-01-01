@@ -1,33 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Expand } from 'lucide-react';
 import { Viewport, useSceneClock } from './Viewport';
 import { Label, Arrows, Modal, useSwipe, reduced } from './ui';
 
-function Counter({ end }) {
-  const el = useRef();
-  useEffect(() => {
-    if (reduced()) return;
-    const node = el.current;
-    let frame;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      function tick(now) {
-        const t = Math.min(1, (now - start) / 1450);
-        node.textContent = Math.round(end * (1 - (1 - t) ** 3)).toLocaleString('en-IN');
-        if (t < 1) frame = requestAnimationFrame(tick);
-      }
-      frame = requestAnimationFrame(tick);
-    });
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [end]);
-  return <span ref={el}>{end.toLocaleString('en-IN')}</span>;
-}
 export function About() {
   return (
     <section id="about" className="section split about">
@@ -55,14 +30,6 @@ export function About() {
           From the first tasting to the last guest, we plan the menu, live counters and service
           together with you.
         </p>
-        <div className="stats">
-          <div>
-            <Counter end={15} />+<small>Years of hospitality</small>
-          </div>
-          <div>
-            <Counter end={1200} />+<small>Events served</small>
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -120,24 +87,22 @@ function Exhibition({ items, open }) {
 }
 export function Gallery({ images, standalone }) {
   const Heading = standalone ? 'h1' : 'h2';
-  const collection = standalone
-    ? [
-        ...inspiration,
-        ...['story2', 'mood0', 'story1', 'mood1', 'mood2', 'mood3', 'story3'].map((id, i) => ({
-          url: '/art/' + id + '.webp',
-          title: [
-            'The counter',
-            'Haldi tones',
-            'Tempering spices',
-            'Mehendi greens',
-            'Sangeet lights',
-            'Reception',
-            'Table details',
-          ][i],
-          category: i === 2 ? 'Food' : i % 3 === 0 ? 'Tables' : 'Occasions',
-        })),
-      ]
-    : inspiration;
+  const collection = [
+    ...inspiration,
+    ...['story2', 'mood0', 'story1', 'mood1', 'mood2', 'mood3', 'story3'].map((id, i) => ({
+      url: '/art/' + id + '.webp',
+      title: [
+        'The counter',
+        'Haldi tones',
+        'Tempering spices',
+        'Mehendi greens',
+        'Sangeet lights',
+        'Reception',
+        'Table details',
+      ][i],
+      category: i === 2 ? 'Food' : i % 3 === 0 ? 'Tables' : 'Occasions',
+    })),
+  ];
   const [filter, setFilter] = useState('All');
   const [index, setIndex] = useState(null);
   const [failed, setFailed] = useState([]);
@@ -167,7 +132,7 @@ export function Gallery({ images, standalone }) {
           ? 'Explore our gallery and styling concepts.'
           : 'Concept images illustrating our approach to food and event styling.'}
       </p>
-      {standalone && filter === 'All' && (
+      {filter === 'All' && (
         <Exhibition
           items={collection.slice(inspiration.length)}
           open={(photo) => setIndex(items.indexOf(photo))}

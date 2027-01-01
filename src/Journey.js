@@ -16,11 +16,11 @@ export const chapters = [
   ['The royal thali', ''],
   [
     'The spice garden',
-    'Break open a green cardamom pod. The first fragrance is bright and almost citrusy. The warmth comes a moment later.',
+    'Look closely at a star of anise. Each little boat holds a seed, but much of the sweet liquorice scent comes from the woody shell.',
   ],
   [
     'A burst of flavour',
-    'Follow the pepper, chilli and cinnamon through the arch. Each opens up differently when it meets heat.',
+    'Whole spices go into hot oil early. Fresh coriander goes in at the end, while the leaves are still bright and fragrant.',
   ],
   [
     'The first sizzle',
@@ -28,11 +28,11 @@ export const chapters = [
   ],
   [
     'Layer by layer',
-    'Rice, vegetables, herbs and saffron come together in this study of a festive handi. Watch the layers settle as you scroll.',
+    'A spoonful from the bottom of the handi brings up saffron rice, fried onions and little pockets of mint. Cashews give it crunch.',
   ],
   [
     'A table in bloom',
-    'One dish becomes a circle of contrasting textures. Think of a crisp bite beside something soft, a cool spoonful after a little heat.',
+    'After a rich spoonful of dal, a little chaat wakes up the palate. Which dish would you go back for?',
   ],
   [
     'The celebration',
@@ -151,7 +151,16 @@ export function Journey({ settings, menus, standalone = false }) {
         items.filter((d) => d[4] === name),
       ])
     : stations.map(([name, desc, order]) => [name, desc, order.map((i) => displays[i])]);
-  const index = ((position % stationList.length) + stationList.length) % stationList.length;
+  const rail = useRef();
+  const follow = standalone && !reduced() && stationList.length > 1;
+  const [stop, atStop] = useState(0);
+  useSceneClock(rail, stationList.length - 1, atStop, follow);
+  const index = follow
+    ? Math.min(stop, stationList.length - 1)
+    : ((position % stationList.length) + stationList.length) % stationList.length;
+  useEffect(() => {
+    setDish(-1);
+  }, [index]);
   const [name, info, food] = stationList[index];
   const current = dish >= 0 ? food[dish] : null;
   const go = (n) => {
@@ -175,7 +184,18 @@ export function Journey({ settings, menus, standalone = false }) {
   const stationMove = (d) => {
     if (stationList.length > 1) {
       setDish(-1);
-      setPosition((n) => n + d);
+      if (follow) {
+        const el = rail.current;
+        const next = (index + d + stationList.length) % stationList.length;
+        window.scrollTo({
+          top:
+            window.scrollY +
+            el.getBoundingClientRect().top +
+            ((el.offsetHeight - el.firstElementChild.offsetHeight) * next) /
+              (stationList.length - 1),
+          behavior: 'smooth',
+        });
+      } else setPosition((n) => n + d);
     }
   };
   const drag = useRef(null);
@@ -214,13 +234,22 @@ export function Journey({ settings, menus, standalone = false }) {
   const ring = chapter === 7;
   return (
     <section
-      ref={root}
+      ref={standalone ? rail : root}
       id={standalone ? 'counters' : 'home'}
       className={'tour' + (manual ? ' still-tour' : '') + ' frame-' + chapter}
-      style={manual ? { '--progress': chapter, '--depart': Math.min(chapter, 1) } : undefined}
+      style={
+        manual
+          ? {
+              '--progress': chapter,
+              '--depart': Math.min(chapter, 1),
+              height: follow ? 100 + Math.min(6, stationList.length - 1) * 70 + 'svh' : undefined,
+            }
+          : undefined
+      }
     >
       <div
         className="theatre"
+        style={standalone ? { '--progress': 7 } : undefined}
         {...swipe}
         onPointerDown={(e) => {
           drag.current = e.pointerType === 'mouse' ? e.clientX : null;
@@ -242,6 +271,20 @@ export function Journey({ settings, menus, standalone = false }) {
           <img src="/art/lake.webp" alt="" fetchPriority="high" />
         </div>
         <div className="haze" />
+        {chapter >= 2 && chapter <= 4 && (
+          <img className="setshot flame" src="/art/storyboard1.webp" alt="" />
+        )}
+        {chapter >= 5 && (
+          <>
+            <img className="setshot aisle" src="/art/hall0.webp" alt="" />
+            <img
+              className="setshot salon"
+              style={{ '--pan': ((index % 3) - 1) * -3 + '%' }}
+              src="/art/hall1.webp"
+              alt=""
+            />
+          </>
+        )}
         <div className="filament" />
         <div className="sculpture">
           <Viewport
@@ -249,7 +292,7 @@ export function Journey({ settings, menus, standalone = false }) {
             clock={clock}
             settings={{
               fixed: manual ? chapter : null,
-              position,
+              position: follow ? index : position,
               focus: shown,
               textures: food.map((d) => d[2]),
               station: index,

@@ -4,6 +4,7 @@ import { eventTypes, getDishItems, NONE_MENU_ID } from './content';
 import { ArrowRight, ArrowLeft, Check, Phone } from 'lucide-react';
 import { Modal, Label, WhatsApp } from './ui';
 import { Viewport } from './Viewport';
+import { displays } from './Journey';
 import { DishList } from './Menus';
 
 const STORAGE_KEY = 'aggarwal_caterers_inquiries';
@@ -361,7 +362,10 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
   const event = eventTypes.indexOf(form.eventType);
   const colors = ['#ffcc82', '#ffb997', '#ffadc4', '#a8ded4', '#d4ee9e', '#ffd87e', '#ffe6c8'];
   const mood = moods.find(([name]) => form.preferences.includes(name));
-  const live = form.preferences.includes('Live counters');
+  const featured = displays
+    .filter(([name]) => form.preferences.includes('Ask about ' + name) || form.selectedItems.includes(name))
+    .map((row) => row[2]);
+  const live = form.preferences.includes('Live counters') || featured.length > 0;
   const summary = [
     form.eventType,
     form.guests && form.guests + ' guests',
@@ -423,14 +427,21 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
         </Heading>
         <div
           className="preview-hall"
-          style={
-            mood
-              ? {
-                  backgroundImage:
-                    'linear-gradient(#08163148,#08163199),url(/art/' + mood[1] + '.webp)',
-                }
-              : undefined
-          }
+          style={{
+            backgroundImage:
+              'linear-gradient(#08163118,#08163153),url(/art/' +
+              (mood?.[1] ||
+                (event === 3
+                  ? 'occasion1'
+                  : event > 1
+                    ? 'occasion2'
+                    : event === 0
+                      ? 'occasion0'
+                      : 'hall1')) +
+              '.webp)',
+            backgroundPosition: 45 + step * 5 + '% center',
+            backgroundSize: 'cover',
+          }}
         >
           <Viewport
             type="plan"
@@ -438,6 +449,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
               angle: event * 0.41 + Math.min(1, Number(form.guests) / 900) * 0.36 + step * 0.14,
               color: mood?.[2] || colors[event],
               live: live || Boolean(activeMenu),
+              textures: featured,
               corporate: event === 3,
               dessert: form.preferences.includes('Desserts'),
             }}

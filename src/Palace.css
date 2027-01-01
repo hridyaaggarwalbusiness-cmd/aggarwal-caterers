@@ -483,7 +483,7 @@
   justify-content: start;
   margin-top: 28px;
 }
-.site .ritual h1 {
+.site .ritual :is(h1,h2) {
   font-size: min(10vw, 19svh);
   margin: 16px 0 24px;
   color: var(--light);
@@ -666,7 +666,7 @@
   .ritual-copy {
     max-width: 52%;
   }
-  .site .ritual h1 {
+  .site .ritual :is(h1,h2) {
     font-size: 11vw;
   }
   .site .promise {
@@ -737,7 +737,7 @@
     left: 37%;
     z-index: -1;
   }
-  .site .ritual h1 {
+  .site .ritual :is(h1,h2) {
     font-size: clamp(58px, 10svh, 98px);
     margin: 10px 0 6px;
   }
@@ -1245,7 +1245,7 @@
   .site .ritual {
     min-height: 560px;
   }
-  .site .ritual h1 {
+  .site .ritual :is(h1,h2) {
     font-size: 54px;
   }
   .site .ritual-copy {
