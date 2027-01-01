@@ -363,7 +363,10 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
   const colors = ['#ffcc82', '#ffb997', '#ffadc4', '#a8ded4', '#d4ee9e', '#ffd87e', '#ffe6c8'];
   const mood = moods.find(([name]) => form.preferences.includes(name));
   const featured = displays
-    .filter(([name]) => form.preferences.includes('Ask about ' + name) || form.selectedItems.includes(name))
+    .filter(
+      ([name]) =>
+        form.preferences.includes('Ask about ' + name) || form.selectedItems.includes(name),
+    )
     .map((row) => row[2]);
   const live = form.preferences.includes('Live counters') || featured.length > 0;
   const summary = [
@@ -505,7 +508,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
             <ol>
               {['Occasion', 'Mood', 'Menu', 'Details', 'Review'].map((t, i) => (
                 <li key={t} aria-current={step === i ? 'step' : undefined}>
-                  0{i + 1} · {t}
+                  <span>0{i + 1}</span> {t}
                 </li>
               ))}
             </ol>
@@ -525,29 +528,29 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                 {step === 0 && (
                   <>
                     {field('eventType', 'Event type', 'select')}
-                    <div className="wide occasion-photo">
-                      <img
-                        alt=""
-                        src={
-                          '/art/' +
-                          (event === 0
-                            ? 'occasion0'
-                            : event === 3
-                              ? 'occasion1'
-                              : event === 5
-                                ? 'story3'
-                                : 'occasion2') +
-                          '.webp'
+                    <div className="wide occasion-note">
+                      <span>At the table</span>
+                      <p>
+                        {
+                          [
+                            'Which meal brings both families together? Tell us about that one first, then we can plan the functions around it.',
+                            'Think about when the rings are exchanged. A welcome drink and a bite can keep guests comfortable during photographs.',
+                            'Is there a favourite dish you always share on birthdays? We can start there and plan around the cake cutting.',
+                            'How long is the break, and will everyone leave the room together? Those details help us plan the counters.',
+                            'Think about where guests will gather and how much room you have for serving. A few well-chosen dishes can be just right.',
+                            'Let us know about fasting, ingredients to avoid and the time of the ceremony before we discuss the meal.',
+                            'Tell us what brings everyone together, when you would like to eat and the one dish you would love to serve.',
+                          ][event]
                         }
-                      />
+                      </p>
                     </div>
                   </>
                 )}
                 {step === 1 && (
                   <>
                     <p className="wide">
-                      Select an optional visual reference for the conversation. Décor and venue
-                      arrangements are subject to separate confirmation.
+                      Choose a look you like, or skip this step. We’ll confirm venue and décor
+                      arrangements separately.
                     </p>
                     {moods.map(([title, id]) => (
                       <button

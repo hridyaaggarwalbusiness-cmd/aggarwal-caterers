@@ -12,19 +12,19 @@ export const showcaseEvents = [
   {
     title: 'Weddings',
     tag: 'Celebration',
-    text: 'Elegant multi-course menus, live stations, and calm floor management for big family celebrations.',
+    text: 'From the first haldi breakfast to supper after the pheras, plan a different table for each gathering.',
     image: '/art/occasion0.webp',
   },
   {
     title: 'Corporate Dining',
     tag: 'Corporate',
-    text: 'Sharp, punctual service for office lunches, conferences, launches, and leadership gatherings.',
+    text: 'A working lunch for a small team or a conference break for a full room. We plan service around your agenda.',
     image: '/art/occasion1.webp',
   },
   {
     title: 'Private Celebrations',
     tag: 'Private',
-    text: 'Premium home events with thoughtful portions, refined presentation, and guest-first hospitality.',
+    text: 'Choose favourite family dishes for a birthday, an engagement or a dinner at home.',
     image: '/art/occasion2.webp',
   },
 ];

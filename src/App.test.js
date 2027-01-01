@@ -289,3 +289,13 @@ test('the kitchen and wedding sequences expose one shot on forward and reverse n
     expect(visible()).toEqual([frames[0]]);
   }
 });
+
+test('the opening table reveals each dish and returns to the home title', () => {
+  render(<App />);
+  for (const name of ['Paneer', 'Gulab jamun', 'Saffron rice']) {
+    click('Explore ' + name);
+    expect(within(document.getElementById('home')).getByRole('heading', { level: 2, name })).toBeInTheDocument();
+    click('Back to feast');
+    expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+  }
+});

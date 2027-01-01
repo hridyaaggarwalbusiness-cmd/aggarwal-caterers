@@ -78,25 +78,6 @@ function lightRing(parent, r, y, led, size = 0.019) {
   rim(parent, r, y, size * 2.8, bloom);
   rim(parent, r, y, size * 5.7, bloom);
 }
-function platform(parent, m, r = 2.85) {
-  const base = group(parent);
-  add(base, new T.CylinderGeometry(r, r, 0.32, 96), m.marble, -0.17);
-  add(base, new T.CylinderGeometry(r * 0.92, r * 0.94, 0.18, 96), m.trim, -0.4);
-  add(base, new T.CylinderGeometry(r * 0.84, r * 0.81, 0.23, 80), m.marble, -0.55);
-  for (const [scale, y] of [
-    [1, -0.025],
-    [1, -0.3],
-    [0.94, -0.49],
-    [0.82, -0.64],
-  ])
-    rim(base, r * scale, y, 0.025, m.gold);
-  lightRing(base, r, -0.09, m.led);
-  lightRing(base, r * 0.85, -0.525, m.led, 0.028);
-  rim(base, r * 0.94, 0, 0.012, m.gold);
-  shadow(base, -0.68, r * 3.5);
-  return base;
-}
-
 function foodStation(m, foods) {
   const aisle = new T.Group();
   const counter = group(aisle);
@@ -223,20 +204,10 @@ function steam(parent) {
 }
 function feastScene({ scene, camera, m, foods, texture, type }) {
   const tour = type === 'tour';
-  const base = platform(scene, m);
-  const hero = group(scene);
-
   const ambient = atmosphere(scene);
   const vapor = steam(scene);
   const ingredients = tour ? spices(scene, texture, m) : [];
 
-  const ledHalo = group(hero, 0, 0.38, -1.3);
-  ledHalo.rotation.x = 1.57 - 0.24;
-  lightRing(ledHalo, 2.64, 0, m.led, 0.009);
-  rim(ledHalo, 2.72, 0, 0.006, m.gold);
-  batch(ledHalo, new T.OctahedronGeometry(0.017), m.led, 168, (o, i, a) =>
-    o.position.set(2.8 * cos(a), 0, 2.8 * sin(a)),
-  );
   const cooking = bowl(m, foods[1], true);
   scene.add(cooking.base);
   const trays = group(scene);
@@ -387,19 +358,7 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     camera.lookAt(centerX, 0.92 * ballroom - 1.04 * serve + 0.14 * closeup, 0);
     ambient.material.uniforms.time.value = time;
     ambient.rotation.z = p * 0.21;
-    ambient.visible = tour;
-    hero.visible = p < 0.38;
-    ledHalo.rotation.x = 0.51;
-    ledHalo.position.y = -0.27;
-    ledHalo.scale.z = 0.55;
-
-    ledHalo.scale.setScalar(1.23 * (1 - smooth(p, 0, 0.38)) + magnify * 0.085);
-    ledHalo.rotation.y = 0.04 * sin(time * 0.54);
-    const landing = 1 - smooth(p, 0.04, 0.49);
-
-    base.visible = landing > 0.01;
-    base.scale.setScalar(Math.max(0.001, landing));
-    base.position.y = -1.03 - (1 - landing) * 1.5 + 0.23 * overhead;
+    ambient.visible = tour && p > 0.35;
     // Move a single pod past the lens, with foliage at a different depth.
     const reveal = smooth(p, 0.12, 0.62),
       leave = smooth(p, 1.42, 2.86);
@@ -848,7 +807,7 @@ export function makeView(type, canvas, context, request, ready, model) {
       return (
         more ||
         Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ||
-        (!still && type === 'tour' && ratio > 0.78 && p < 5.1)
+        (!still && type === 'tour' && ratio > 0.78 && p > 0.01 && p < 5.1)
       );
     },
     dispose() {

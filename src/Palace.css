@@ -274,9 +274,6 @@
 .site .narrative p {
   color: #e0d5c7;
 }
-.site .backcloth img {
-  mask-image: linear-gradient(90deg, transparent, #000 19%);
-}
 .site .inside-gap,
 .inside main > .section:first-child {
   padding-top: calc(78px + var(--space) * 0.78);
@@ -1297,10 +1294,6 @@
 }
 .site :is(.book-stage, .lazy-susan, .exhibition, .theatre, .lightbox) {
   touch-action: pan-y pinch-zoom;
-}
-.site .platter {
-  translate: var(--look, 0) 0;
-  transition: translate 0.36s ease-out;
 }
 .tour-nav .restart {
   display: none;

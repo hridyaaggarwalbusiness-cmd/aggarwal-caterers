@@ -1,19 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import {
-  ArrowRight,
-  ArrowDown,
-  ArrowUpRight,
-  Play,
-  Pause,
-  Plus,
-  ChevronRight,
-  X,
-} from 'lucide-react';
+import { ArrowRight, ArrowDown, Play, Pause, Plus, ChevronRight, X } from 'lucide-react';
 import { Arrows, Label, reduced, useSwipe } from './ui';
 import { Viewport, useSceneClock } from './Viewport';
 
 export const chapters = [
-  ['The royal thali', ''],
+  ['The royal table', ''],
   [
     'The spice garden',
     'Look closely at a star of anise. Each little boat holds a seed, but much of the sweet liquorice scent comes from the woody shell.',
@@ -276,9 +267,30 @@ export function Journey({ settings, menus, standalone = false }) {
         }}
         onPointerLeave={(e) => e.currentTarget.style.setProperty('--look', '0px')}
       >
-        <div className="backcloth">
-          <img src="/art/lake.webp" alt="" fetchPriority="high" />
-        </div>
+        {!standalone && (
+          <div className={'banquet' + (active ? ' inspecting' : '')}>
+            <img
+              src="/art/royal-table.webp"
+              srcSet="/art/royal-table-sm.webp 1140w, /art/royal-table.webp 1672w"
+              sizes="100vw"
+              alt="A candlelit spread of saffron rice, paneer and gulab jamun"
+              fetchPriority="high"
+            />
+            {chapter === 0 &&
+              !active &&
+              displays.slice(0, 3).map(([title], i) => (
+                <button
+                  key={title}
+                  className={'taste-mark mark-' + i}
+                  onClick={() => setFocus(i)}
+                  aria-label={'Explore ' + title}
+                >
+                  <Plus size={15} />
+                  <span>{title}</span>
+                </button>
+              ))}
+          </div>
+        )}
         <div className="haze" />
         {chapter <= 5 && (
           <>
@@ -319,32 +331,6 @@ export function Journey({ settings, menus, standalone = false }) {
               />
             </div>
           </Viewport>
-          {chapter === 0 && (
-            <div className={'platter' + (focus >= 0 ? ' inspecting' : '')}>
-              <div className="vapour">
-                <i />
-                <i />
-                <i />
-              </div>
-              <img
-                fetchPriority="high"
-                src="/art/thali.webp"
-                srcSet="/art/thali-sm.webp 760w, /art/thali.webp 1250w"
-                sizes="(max-width: 760px) 90vw, 52vw"
-                alt="Illustrative royal vegetarian thali"
-              />
-              {displays.slice(0, 3).map(([title], i) => (
-                <button
-                  key={title}
-                  className={'spot spot' + i}
-                  onClick={() => setFocus(i)}
-                  aria-label={'Explore ' + title}
-                >
-                  <Plus size={16} />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
         <div
           className={'narrative' + (active ? ' detail' : '')}
@@ -352,19 +338,18 @@ export function Journey({ settings, menus, standalone = false }) {
         >
           {chapter === 0 && !active ? (
             <>
-              <Label>Vegetarian catering · {settings.serviceArea}</Label>
+              <Label>Pure vegetarian catering</Label>
               <h1>
                 The Palace
                 <br />
                 <em>of Flavours</em>
               </h1>
               <p>
-                Indian wedding feasts, intimate gatherings and corporate dining, tailored to your
-                guests.
+                Wedding feasts, intimate dinners and corporate events across {settings.serviceArea}.
               </p>
               <div className="actions">
                 <a href="/menu" className="btn">
-                  Explore Menus <ArrowUpRight size={18} />
+                  Explore Menus <ArrowRight size={19} />
                 </a>
                 <button className="play" onClick={() => (manual ? go(1) : setPlaying(true))}>
                   <span>

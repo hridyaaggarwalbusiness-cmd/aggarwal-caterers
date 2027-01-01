@@ -123,16 +123,23 @@ export function Gallery({ images, standalone }) {
   const swipe = useSwipe(move);
   return (
     <section id="gallery" className="section gallery">
-      <Label>Gallery</Label>
-      <Heading>
-        Celebration <em>inspiration.</em>
-      </Heading>
-      <p>
-        {hasPhotos
-          ? 'Explore our gallery and styling concepts.'
-          : 'Concept images illustrating our approach to food and event styling.'}
-      </p>
-      {filter === 'All' && (
+      <div className="gallery-heading" style={{ '--gallery-cover': "url('/art/hall0.webp')" }}>
+        <Label>Gallery</Label>
+        <Heading>
+          The celebration <em>album.</em>
+        </Heading>
+        <p>
+          {hasPhotos
+            ? 'Event photographs and illustrations from the kitchen to the wedding table.'
+            : 'Illustrations of the food, flowers and table settings that can shape your celebration.'}
+        </p>
+        {standalone && (
+          <a href="#grid" className="link">
+            View collection <Expand size={15} />
+          </a>
+        )}
+      </div>
+      {standalone && filter === 'All' && (
         <Exhibition
           items={collection.slice(inspiration.length)}
           open={(photo) => setIndex(items.indexOf(photo))}
@@ -150,7 +157,7 @@ export function Gallery({ images, standalone }) {
         ))}
       </div>
       <div className="mosaic">
-        {items.map((image, i) => (
+        {(standalone ? items : items.slice(0, 4)).map((image, i) => (
           <button key={image.url + image.title + i} onClick={() => setIndex(i)}>
             <img
               src={image.url}
@@ -160,12 +167,17 @@ export function Gallery({ images, standalone }) {
             />
             <span>
               {image.title || image.caption}
-              {image.category !== 'Gallery' && ' · Concept'}
+              {image.category !== 'Gallery' && <small>Concept</small>}
             </span>{' '}
             <Expand size={22} />
           </button>
         ))}
       </div>
+      {!standalone && (
+        <a className="link album-link" href="/gallery">
+          Explore the full gallery <Expand size={16} />
+        </a>
+      )}
       {item && (
         <Modal className="lightbox" title="Gallery" close={() => setIndex(null)} {...swipe}>
           <img key={item.url} src={item.url} alt={item.title || 'Catering gallery'} />

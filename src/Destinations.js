@@ -134,7 +134,7 @@ export function Occasions({ booking, full }) {
       <div>
         <Label>Our services</Label>
         <Heading>
-          Gather <em>your way.</em>
+          The art of <em>hosting.</em>
         </Heading>
         {showcaseEvents.map((s, j) => (
           <button
@@ -380,11 +380,11 @@ export function Contact({ settings, wa, phone, full }) {
       <div>
         <Label>Contact · {settings.serviceArea}</Label>
         <Heading>
-          Let’s talk <em>food.</em>
+          Let’s plan <em>your table.</em>
         </Heading>
         <p>
-          For a date check, a menu request or a question about your venue, get in touch with
-          Aggarwal Caterers. Include your event date and city so we can check availability.
+          Have a date in mind? Send us your city, the occasion and an approximate guest count. We’ll
+          check availability and talk through the menu.
         </p>
         <a href={phone}>
           <Phone />
@@ -414,7 +414,7 @@ export function Contact({ settings, wa, phone, full }) {
 export function Closing() {
   return (
     <section className="finale night">
-      <Art name="lake" />
+      <Art name="hall0" />
       <Art name="hall1" />
       <div>
         <Crest />
@@ -468,7 +468,17 @@ export function Gathering({ booking, privateParty = false }) {
         <Art priority name={privateParty ? 'occasion2' : 'occasion1'} />
         <div>
           <Label>{privateParty ? 'Private celebrations' : 'Corporate catering'}</Label>
-          <h1>{privateParty ? 'At home, together.' : 'Around the agenda.'}</h1>
+          <h1>
+            {privateParty ? (
+              <>
+                At home, <em>together.</em>
+              </>
+            ) : (
+              <>
+                At the <em>corporate table.</em>
+              </>
+            )}
+          </h1>
         </div>
       </div>
       <div className="section split">

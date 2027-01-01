@@ -32,6 +32,7 @@ import './Palace.css';
 import { Kitchen, Tasting, Dining, Service } from './Film';
 import './Lake.css';
 import './Film.css';
+import './Atelier.css';
 
 const AdminApp = lazy(() => import('./AdminApp'));
 const paths = [...links, ...destinations];
@@ -44,7 +45,10 @@ function useCollection(subscribe) {
 function firstVisit() {
   try {
     return (
-      route() === '/' && !reduced() && !window.location.hash && !sessionStorage.getItem('ac-palace-v2')
+      route() === '/' &&
+      !reduced() &&
+      !window.location.hash &&
+      !sessionStorage.getItem('ac-palace-v2')
     );
   } catch {
     return false;
@@ -257,11 +261,14 @@ function PublicSite() {
       <DishDialog booking={booking} />
       <Closing />
       <footer>
+        <div className="colophon">
+          <span>© {new Date().getFullYear()} Aggarwal Caterers</span>
+          <span>Vegetarian catering · {settings.serviceArea}</span>
+        </div>
         <div>
           <Brand />
-          <p>Vegetarian catering · {settings.serviceArea}</p>
         </div>
-        <nav>
+        <nav aria-label="Explore the site">
           {[...paths, ['/#faq', 'FAQs']].map(([id, title]) => (
             <a href={id} key={id}>
               {title}
