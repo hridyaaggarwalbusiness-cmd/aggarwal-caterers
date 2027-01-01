@@ -148,7 +148,9 @@ function room(m, foods, texture) {
   const banquet = group(hall);
   banquet.name = 'banquet';
   const places = [];
-  const palette = foods.map((map) => new T.MeshStandardMaterial({ map, roughness: 0.87 }));
+  const palette = foods
+    .slice(0, 4)
+    .map((map) => new T.MeshStandardMaterial({ map, roughness: 0.87 }));
   for (let i = 0; i < 6; i++) {
     const theta = (i * circle) / 6;
     const x = 5.45 * cos(theta),
@@ -333,7 +335,7 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
   const wedding = group(scene);
   const trays = group(scene);
   const feast = Array.from({ length: 6 }, (_, i) => {
-    const b = bowl(m, foods[i % 4], false);
+    const b = bowl(m, foods[[0, 2, 4, 5, 6, 7][i]], false);
     trays.add(b.base);
     shadow(b.base, -0.03, 3.2);
     return b.base;
@@ -352,6 +354,124 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
       scene.add(station.aisle);
     }
   }
+
+  const aisle = group(scene),
+    petals = group(scene);
+  if (tour) {
+    add(aisle, new T.BoxGeometry(54, 0.28, 5), m.marble, -1);
+    for (const side of [-1, 1]) {
+      const strip = add(aisle, new T.BoxGeometry(54, 0.018, 0.032), m.led, -0.84);
+      strip.position.z = side * 2.38;
+    }
+    const place = (o, i) =>
+      o.position.set((Math.floor(i / 2) - 10) * 2.38, -0.83, (i % 2 ? 1 : -1) * 1.38);
+    batch(aisle, new T.CylinderGeometry(0.8, 0.72, 0.07, 48), m.gold, 42, place);
+    batch(
+      aisle,
+      new T.CylinderGeometry(0.71, 0.67, 0.085, 48),
+      new T.MeshStandardMaterial({ color: 0xc8b395 }),
+      42,
+      place,
+    );
+    // Rolled linen, napkin rings and polished cutlery repeat along both sides.
+    const linen = new T.MeshStandardMaterial({ color: 0x20334e, roughness: 0.89 });
+    batch(aisle, new T.CylinderGeometry(0.123, 0.123, 1.05, 20), linen, 42, (o, i) => {
+      place(o, i);
+      o.position.y += 0.16;
+      o.rotation.x = PI / 2;
+    });
+    batch(aisle, new T.TorusGeometry(0.129, 0.032, 8, 24), m.gold, 42, (o, i) => {
+      place(o, i);
+      o.position.y += 0.16;
+    });
+    batch(aisle, new T.BoxGeometry(0.051, 0.034, 0.84), m.gold, 84, (o, i) => {
+      place(o, Math.floor(i / 2));
+      o.position.x += i % 2 ? 0.84 : -0.84;
+      o.position.y += 0.014;
+    });
+    batch(aisle, new T.CylinderGeometry(0.12, 0.14, 0.51, 20), m.trim, 42, (o, i) => {
+      place(o, i);
+      o.position.x += 0.95;
+      o.position.y += 0.25;
+    });
+    batch(aisle, new T.SphereGeometry(0.048, 8, 6), m.led, 42, (o, i) => {
+      place(o, i);
+      o.position.x += 0.95;
+      o.position.y += 0.59;
+      o.scale.y = 2;
+    });
+    batch(aisle, new T.CylinderGeometry(0.4, 0.28, 0.32, 30), m.copper, 20, (o, i) =>
+      o.position.set((i - 10) * 2.38, -0.69, 0),
+    );
+    foods.slice(0, 4).forEach((map, j) =>
+      batch(
+        aisle,
+        new T.CircleGeometry(0.4, 28),
+        new T.MeshStandardMaterial({ map }),
+        5,
+        (o, i) => {
+          o.position.set((i * 4 + j - 10) * 2.38, -0.52, 0);
+          o.rotation.x = -PI / 2;
+        },
+      ),
+    );
+    for (let i = 0; i < 12; i++) {
+      const hoop = add(petals, new T.TorusGeometry(0.73, 0.012, 6, 54), m.led);
+      hoop.rotation.x = PI / 2;
+      hoop.position.set(2 * cos((i * PI) / 6), -0.765, 2 * sin((i * PI) / 6));
+    }
+  }
+  const powder = group(scene);
+  if (tour)
+    for (const [i, color] of [0xff9418, 0xeb4218, 0xffda70].entries()) {
+      const pos = [];
+      for (let j = 0; j < 1800; j++) {
+        const t = j * 0.006 + i * 2.1,
+          r = 0.3 + t * 0.135 + Math.random() ** 3 * 0.83;
+        pos.push(r * cos(t), r * sin(t), Math.random() * 2 - 1);
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      powder.add(
+        new T.Points(
+          geo,
+          new T.PointsMaterial({
+            color,
+            size: 0.045,
+            transparent: true,
+            opacity: 0.48,
+            blending: T.AdditiveBlending,
+            depthWrite: false,
+          }),
+        ),
+      );
+    }
+  const embers = group(scene);
+  if (tour) {
+    batch(
+      embers,
+      new T.SphereGeometry(0.028, 6, 4),
+      new T.MeshBasicMaterial({
+        color: 0xff923e,
+        transparent: true,
+        opacity: 0.56,
+        blending: T.AdditiveBlending,
+      }),
+      180,
+      (o, i, t) => {
+        o.position.set(0.99 * cos(t), -0.92 + 0.06 * cos(t * 22), 0.99 * sin(t));
+        o.scale.set(1, 2 + Math.abs(sin(t * 17)) * 5, 1);
+        o.rotation.z = 0.21 * cos(t * 9);
+      },
+    );
+  }
+  const drape = group(scene);
+  if (type === 'decor' || type === 'plan') {
+    for (let i = 0; i < 3; i++) lightRing(drape, 2.65 + i * 0.43, 2.52 + i * 0.31, m.led, 0.028);
+    batch(drape, new T.SphereGeometry(0.092, 8, 6), m.trim, 420, (o, i, t) =>
+      o.position.set(4.3 * cos(t * 21), 2.9 - (i % 21) * 0.092, 4.3 * sin(t * 21)),
+    );
+  }
   let yaw = 0,
     lift = 0,
     selection = -1,
@@ -363,7 +483,30 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     const explorer = type === 'explorer',
       plan = type === 'plan',
       decor = type === 'decor';
+    const ritual = params.ritual;
+    const stage = ritual ? (params.manual ?? p) : 0;
     if (plan || decor) p = 6;
+    const glide = smooth(p, 5, 5.57) * (1 - smooth(p, 5.57, 6.12));
+    aisle.visible = tour && glide > 0.001;
+    aisle.position.y = -3.4 * (1 - glide);
+    petals.visible = tour && p > 4.4 && p < 5.5;
+    petals.rotation.y = p * 1.4;
+    petals.scale.setScalar(Math.max(0.001, smooth(p, 4.4, 5) * (1 - smooth(p, 5, 5.5))));
+    powder.visible = p > 1.32 && p < 2.95;
+    powder.rotation.z = p * 2.6;
+    powder.scale.setScalar(0.02 + smooth(p, 1.32, 2.3) * 2.2);
+    powder.children.forEach(
+      (o) => (o.material.opacity = 0.57 * smooth(p, 1.32, 1.9) * (1 - smooth(p, 2.1, 2.85))),
+    );
+    embers.visible = tour && p > 2.6 && p < 4;
+    embers.rotation.y = time * 0.84;
+    embers.scale.setScalar(0.001 + smooth(p, 2.6, 3) * (1 - smooth(p, 3.38, 4)));
+    embers.position.y = -1 + embers.scale.x;
+    drape.visible = !!(ritual || plan);
+    drape.rotation.y = stage * 0.4;
+    drape.position.y = ritual ? -0.72 + 0.8 * cos(stage * PI) : 0.2;
+    drape.scale.x = 1 + 0.14 * sin(stage * PI);
+
     if (explorer) p = 5;
     if (p > 5.05) venue();
     const smoothK = staticFrame ? 1 : 1 - Math.exp(-dt * 8);
@@ -379,8 +522,14 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
       layersUp = smooth(p, 3.12, 3.94) * (1 - smooth(p, 4.02, 4.89)),
       overhead = smooth(p, 4.1, 5) * (1 - smooth(p, 5, 5.95));
     const serve = smooth(p, 5.93, 7),
-      ballroom = smooth(p, 5, 6);
-    const venueOrbit = decor ? params.angle || 0 : plan ? 0.32 * sin((params.angle || 0) * 2) : 0;
+      ballroom = smooth(p, 5.25, 6);
+    const venueOrbit = ritual
+      ? 0.23 * sin(stage * PI * 0.7)
+      : decor
+        ? params.angle || 0
+        : plan
+          ? 0.32 * sin((params.angle || 0) * 2)
+          : 0;
     yaw = mix(yaw, venueOrbit, smoothK);
     const r =
       10 -
@@ -390,26 +539,50 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
       overhead * 4.8 +
       ballroom * 10.5 -
       serve * (6.65 + lift * 2.46);
-    const d = (explorer ? 8.9 : plan ? 15.6 : decor ? 10.7 : r) / Math.min(1, camera.aspect);
-    const tilt = explorer
-      ? 0.45
-      : decor
-        ? 0.42
-        : plan
-          ? 0.22
-          : 0.264 +
-            0.08 * gather +
-            overhead * 1.07 -
-            0.12 * ballroom +
-            0.012 * serve +
-            lift * 0.206;
+    const d =
+      (ritual
+        ? 12.6 + 1.2 * cos(stage * PI)
+        : tour
+          ? r +
+            (3.6 - 4.35 * (1 - smooth(camera.aspect, 0.5, 1))) * (1 - smooth(p, 0, 1)) +
+            3 * smooth(p, 2.4, 3) * (1 - smooth(p, 5, 5.5)) -
+            glide * 6
+          : explorer
+            ? 8.9
+            : plan
+              ? 15.6
+              : decor
+                ? 10.7
+                : r) / Math.min(1, camera.aspect);
+    const tilt = ritual
+      ? 0.19
+      : explorer
+        ? 0.45
+        : decor
+          ? 0.42
+          : plan
+            ? 0.22
+            : 0.264 +
+              0.08 * gather +
+              overhead * 1.07 -
+              0.12 * ballroom +
+              0.012 * serve +
+              lift * 0.206;
     const a =
       0.043 * x +
       0.44 * sin(p * PI * 0.78) * sin((Math.min(p, 6) * PI) / 6) +
       0.35 * layersUp +
       0.16 * travel +
+      glide * 1.3 +
+      lift * 0.12 +
       (plan || decor ? yaw : 0);
-    const centerX = (selection - 1) * lift * 1.91;
+    const centerX = (selection - 1) * lift * 1.91 + glide * (p - 5.53) * 25;
+    if (tour) {
+      camera.updateProjectionMatrix();
+      camera.projectionMatrix.elements[9] = 0.19 + 0.045 * (1 - smooth(p, 0, 0.6)) - 0.13 * glide;
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
+
     camera.position.set(
       centerX + d * cos(tilt) * sin(a),
       d * sin(tilt) + y * 0.15,
@@ -420,7 +593,11 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     ambient.rotation.z = p * 0.21;
     ambient.visible = tour;
     hero.visible = p < 0.71;
-    ledHalo.scale.setScalar(1 + smooth(p, 0, 0.7) * 1.8 + magnify * 0.085);
+    ledHalo.rotation.x = 0.51;
+    ledHalo.position.y = -0.27;
+    ledHalo.scale.z = 0.55;
+
+    ledHalo.scale.setScalar(1.23 + smooth(p, 0, 0.7) * 1.8 + magnify * 0.085);
     ledHalo.rotation.y = 0.04 * sin(time * 0.54);
     const landing = 1 - smooth(p, 0.04, 0.49);
     const meal = smooth(p, 2.42, 3) * (1 - smooth(p, 5.2, 6.08));
@@ -498,8 +675,8 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     feast.forEach((mesh, i) => {
       if (!trays.visible) return;
       const th = (i * circle) / slots;
-      const k = smooth(p, 4.07 + i * 0.08, 4.56 + i * 0.08) * (1 - smooth(p, 5.1, 6));
-      const dist = 1.84 + (1 - k) * 2.34;
+      const k = smooth(p, 4.07 + i * 0.08, 4.56 + i * 0.08) * (1 - smooth(p, 5.05, 5.48));
+      const dist = 1.84 + (1 - k) * (p > 5 ? -1.7 : 2.34);
       const front = explorer ? Math.pow((cos(th + trays.rotation.y) + 1) * 0.5, 6) : 0;
       mesh.scale.setScalar((0.76 + front * 0.22) * k);
       mesh.position.set(
@@ -523,28 +700,35 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
     });
     if (hall) {
       wedding.visible = p > 5.05;
-      wedding.position.y = (1 - ballroom) * -3.45;
+      wedding.position.y = (1 - ballroom) * -3.45 - glide * 2;
       wedding.rotation.y = sin(ballroom * PI) * 0.3;
       wedding.scale.setScalar(Math.max(0.001, ballroom));
       station.aisle.visible = p > 5.97 || plan;
       station.aisle.position.set(-Math.tanh(travel) * 2.4, -3.8 * (1 - serve), 1.38);
       const stationView = (params.station || 0) % 3;
+      if (tour) {
+        m.jali.color.setHex([0x63aa91, 0xab4358, 0xffedd4][stationView]);
+        m.marble.color.setHex([0xbce3da, 0xffbba4, 0xffffff][stationView]);
+      }
       const finish = [m.marble, m.trim, m.jali][stationView];
       station.aisle.children[0].children[0].material = finish;
       hall.children.forEach((child) => {
-        if (child.name === 'banquet') child.rotation.y = variation * 0.26;
+        if (child.name === 'banquet') child.rotation.y = variation * 0.26 + stage * 0.55;
         if (child.name === 'chandelier') {
+          child.visible = glide < 0.32;
           child.rotation.y = 0.4 * variation + p * 0.45;
-          child.position.y = 3.9 - (stationView === 2 ? 0.85 : 0.26) * serve;
+          child.position.y = 3.9 + glide * 24 - (stationView === 2 ? 0.85 : 0.26) * serve;
         }
         if (child.name === 'facade')
           child.position.z = -4.55 + serve * (stationView === 1 ? 1.3 : 0);
         if (child.name === 'screen') {
           child.visible = !decor;
-          child.material.color.setHex([0xb8947b, 0x6e8177, 0x9a627d][stationView]);
+          child.material.color
+            .setHex([0x88ac94, 0xac6758, 0xe2acbe][stationView])
+            .multiplyScalar(1 - lift * 0.55);
         }
       });
-      if (plan || decor) {
+      if (plan || (decor && !ritual)) {
         station.aisle.visible = !!(params.live || params.dessert);
         station.aisle.position.y = -0.2;
         if (decor) {
@@ -558,9 +742,26 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
           if (child.name === 'chandelier') child.scale.y = params.corporate ? 0.24 : 1;
         });
       }
+      if (ritual) {
+        station.aisle.visible = true;
+        station.aisle.position.set(sin(stage * PI) * 1.2, -0.4 + 0.36 * cos(stage * PI), 0.2);
+        const shades = [0xffcf74, 0x509d73, 0x746ed0, 0xab3346, 0xffedad].map(
+          (c) => new T.Color(c),
+        );
+        const j = Math.min(3, Math.floor(stage));
+        m.jali.color.copy(shades[j]).lerp(shades[j + 1], stage - j);
+        m.marble.color.copy(m.jali.color);
+        m.trim.color.copy(m.jali.color);
+        m.led.color.copy(m.jali.color);
+        hall.children.forEach((o) => {
+          if (o.name === 'screen') o.visible = false;
+          if (o.name === 'facade') o.position.z += sin(stage * PI) * 1.4;
+          if (o.name === 'chandelier') o.scale.y = 0.65 + 0.42 * cos(stage * PI);
+        });
+      }
       station.pots.forEach(({ base, lid, top }, i) => {
         const level = i === selection ? lift : 0;
-        const f = decor ? (i + params.course) % 4 : params.dessert ? 3 : params.textures?.[i];
+        const f = decor ? (i + params.course) % 8 : params.dessert ? 3 : params.textures?.[i];
         lid.visible = !params.dessert && (!decor || i === params.course % 3);
         base.visible = !tour || i < (params.textures?.length || 3);
         top.visible = f !== null;
@@ -570,6 +771,7 @@ function feastScene({ scene, camera, m, foods, texture, type }) {
         base.position.y = -0.42 + level * 0.34;
         lid.position.set(level * 0.52, 1.44 * level, -0.64 * level);
         lid.rotation.z = -level * 0.67;
+        lid.rotation.y = level * 0.41;
       });
       if (lift) {
         spark.position.set(centerX, 1, 2.6);
@@ -675,6 +877,10 @@ function binding({ scene, camera, m }) {
 const studies = ['story2', 'mood0', 'story1', 'mood1', 'mood2', 'mood3', 'story3'];
 function salon({ scene, camera, m, texture }) {
   const ring = group(scene);
+  for (const y of [-1.81, 1.81]) {
+    rim(ring, 4.96, y, 0.022, m.gold);
+    lightRing(ring, 4.92, y, m.led, 0.015);
+  }
   const step = circle / studies.length;
   const frames = studies.map((file, i) => {
     const pivot = group(ring);
@@ -689,12 +895,14 @@ function salon({ scene, camera, m, texture }) {
   });
   let position = 0;
   return (params, p, time, dt, x, y, still) => {
-    position = mix(position, params.position, still ? 1 : 1 - Math.exp(-8 * dt));
+    position = !params.manual
+      ? p
+      : mix(position, params.position, still ? 1 : 1 - Math.exp(-8 * dt));
     ring.rotation.y = -step * position;
     frames.forEach((f, i) => f.material.color.setScalar(0.64 + 0.36 * cos((i - position) * step)));
     camera.position.set(0.38 * x, 0.25 * y, 4.45 + 5.7 / Math.min(camera.aspect, 1));
     camera.lookAt(0, 0, 4.45);
-    return Math.abs(position - params.position) > 0.001;
+    return params.manual && Math.abs(position - params.position) > 0.001;
   };
 }
 function seal({ scene, camera, m }) {
@@ -823,7 +1031,7 @@ export function makeView(type, canvas, context, request, ready) {
       side: T.DoubleSide,
     });
     m.jali = metal(jali, 0xb68f62, 0.53);
-    foods = [0, 1, 2, 3].map((i) => texture('food' + i));
+    foods = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => texture('food' + i));
   }
   const update = ({ book: binding, salon, seal }[type] || feastScene)({
     scene,

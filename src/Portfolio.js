@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Expand } from 'lucide-react';
-import { Viewport } from './Viewport';
+import { Viewport, useSceneClock } from './Viewport';
 import { Label, Arrows, Modal, useSwipe, reduced } from './ui';
 
 function Counter({ end }) {
@@ -76,7 +76,20 @@ const inspiration = [
 ];
 function Exhibition({ items, open }) {
   const [position, set] = useState(0);
-  const move = (amount) => set((p) => p + amount);
+  const root = useRef();
+  const manual = reduced();
+  const clock = useSceneClock(root, items.length - 1, set, !manual);
+  const move = (amount) => {
+    if (manual) return set((p) => p + amount);
+    const el = root.current,
+      next = (position + amount + items.length) % items.length;
+    window.scrollTo({
+      top:
+        window.scrollY +
+        el.getBoundingClientRect().top +
+        (next * (el.offsetHeight - el.firstElementChild.offsetHeight)) / (items.length - 1),
+    });
+  };
   const swipe = useSwipe(move);
   const count = items.length;
   const active = ((position % count) + count) % count;
@@ -85,17 +98,22 @@ function Exhibition({ items, open }) {
     else move(((i - active + count + 3) % count) - 3);
   };
   return (
-    <div className="exhibition" role="group" aria-label="Styling studies" tabIndex={0} {...swipe}>
-      <Viewport type="salon" settings={{ position }} onPick={show}>
-        <div className="alternate">
-          <img src={items[active].url} alt="" />
+    <div className={manual ? 'walk manual' : 'walk'} ref={root}>
+      <div className="exhibition" role="group" aria-label="Styling studies" tabIndex={0} {...swipe}>
+        <Viewport type="salon" clock={clock} settings={{ position, manual }} onPick={show}>
+          <div className="alternate">
+            <img src={items[active].url} alt="" />
+          </div>
+        </Viewport>
+        <div className="actions">
+          <button className="link" onClick={() => show(active)}>
+            {items[active].title} · Concept <Expand size={16} />
+          </button>
+          <a href="#grid" className="link">
+            Grid view
+          </a>
+          <Arrows what="study" move={move} />
         </div>
-      </Viewport>
-      <div className="actions">
-        <button className="link" onClick={() => show(active)}>
-          {items[active].title} · Concept <Expand size={16} />
-        </button>
-        <Arrows what="study" move={move} />
       </div>
     </div>
   );
@@ -155,7 +173,7 @@ export function Gallery({ images, standalone }) {
           open={(photo) => setIndex(items.indexOf(photo))}
         />
       )}
-      <div className="filters">
+      <div id="grid" className="filters">
         {categories.map((c) => (
           <button
             key={c}

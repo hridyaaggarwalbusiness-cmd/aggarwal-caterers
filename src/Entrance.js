@@ -13,6 +13,8 @@ export const links = [
 export const destinations = [
   ['/weddings', 'Weddings'],
   ['/counters', 'Food Counters'],
+  ['/corporate', 'Corporate Catering'],
+  ['/private', 'Private Celebrations'],
   ['/plan', 'Plan Your Event'],
 ];
 
@@ -46,6 +48,7 @@ export function Arrival({ skip }) {
         <div />
         <div />
       </div>
+      <div className="runway-led" />
       <div className="illuminate" />
       <div className="insignia">
         <Crest />
@@ -91,7 +94,7 @@ export function Header({ settings, phone, page }) {
               <div className="submenu" key={l[0]}>
                 {link(l)}
                 <ChevronDown size={14} />
-                <div>{destinations.slice(0, 2).map(link)}</div>
+                <div>{destinations.slice(0, 4).map(link)}</div>
               </div>
             ),
           )}

@@ -157,8 +157,8 @@ export function Occasions({ booking, full }) {
             </>
           )}
           <div className="actions">
-            <Link to={i === 0 ? '/weddings' : '/plan'} action={select}>
-              {['Explore weddings', 'Plan corporate dining', 'Plan a private event'][i]}
+            <Link to={['/weddings', '/corporate', '/private'][i]} action={select}>
+              {['Explore weddings', 'Corporate catering', 'Private celebrations'][i]}
             </Link>
             {!full && <Link to="/services">All services</Link>}
           </div>
@@ -253,7 +253,14 @@ function WeddingJourney({ booking }) {
         <Viewport
           type="decor"
           clock={clock}
-          settings={{ angle: i * 0.6, color, course: i, live: i === 4 }}
+          settings={{
+            ritual: true,
+            manual: still ? i : null,
+            angle: i * 0.6,
+            color,
+            course: i,
+            live: i === 4,
+          }}
         />
         <div className="ritual-tabs">
           {functions.map(([title], j) => (
@@ -417,6 +424,117 @@ export function Closing() {
           Plan Your Event
         </Link>
       </div>
+    </section>
+  );
+}
+export function Gathering({ booking, privateParty = false }) {
+  const list = privateParty
+    ? [
+        [
+          'An engagement',
+          'Check when the families will exchange rings and pose for pictures. A short welcome service can bridge the wait before everyone sits down together.',
+          'Engagement',
+        ],
+        [
+          'A birthday',
+          'Choose a time for the cake and decide whether children will eat before the adults. Include both groups in the guest estimate.',
+          'Birthday',
+        ],
+        [
+          'A house party',
+          'Walk the route from the kitchen to the serving area. Leave a clear path for hot dishes, and tell us where guests will set down their plates.',
+          'House party',
+        ],
+      ]
+    : [
+        [
+          'Office lunch',
+          'Share the building entry procedure and lift access. Include the time your team can leave their desks and when the room needs to be clear.',
+        ],
+        [
+          'A conference',
+          'Give us your session breaks and the expected attendance for each one. Flag any delegates who need a separate meal and the person who can identify them.',
+        ],
+        [
+          'A launch',
+          'Let us know when doors open, when the presentation begins and when guests can move around. We can discuss how to keep service clear of the stage.',
+        ],
+      ];
+  const [i, set] = useState(0);
+  return (
+    <section className={'gather ' + (privateParty ? 'at-home' : 'at-work')}>
+      <div className="gather-cover">
+        <Art priority name={privateParty ? 'occasion2' : 'occasion1'} />
+        <div>
+          <Label>{privateParty ? 'Private celebrations' : 'Corporate catering'}</Label>
+          <h1>{privateParty ? 'At home, together.' : 'Around the agenda.'}</h1>
+        </div>
+      </div>
+      <div className="section split">
+        <div>
+          <Label>Choose a gathering</Label>
+          {list.map(([title], j) => (
+            <button
+              key={title}
+              aria-pressed={i === j}
+              onClick={() => set(j)}
+              className="service-row"
+            >
+              {title}
+              <ArrowRight />
+            </button>
+          ))}
+        </div>
+        <div key={i}>
+          <h3>{list[i][0]}</h3>
+          <p>{list[i][1]}</p>
+          <Link
+            to="/plan"
+            action={() => {
+              booking.updateField('eventType', list[i][2] || 'Corporate event');
+              booking.go(0, false);
+            }}
+          >
+            Plan this event
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+export function Craft() {
+  return (
+    <section className="craft section">
+      <Label>Inside the kitchen</Label>
+      <h2>
+        Timing the <em>last touch.</em>
+      </h2>
+      <div>
+        {[
+          [
+            'story1',
+            'The tempering',
+            'Whole spices bloom quickly in hot ghee or oil. Tell us if your guests prefer a milder finish.',
+          ],
+          [
+            'food4',
+            'The crunch',
+            'A spoonful of chutney changes the texture of papdi in seconds. Consider a small counter where the last ingredients come together as guests arrive.',
+          ],
+          [
+            'food7',
+            'The sweet finish',
+            'For an evening with speeches, plan a pause before warm sweets. Share the running order so dessert can follow the last toast.',
+          ],
+        ].map(([file, title, text]) => (
+          <article key={file}>
+            <Art name={file} />
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </article>
+        ))}
+      </div>
+      <Link to="/menu">Explore culinary ideas</Link>
     </section>
   );
 }

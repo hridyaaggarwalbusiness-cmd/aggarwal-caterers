@@ -41,14 +41,14 @@ const fill = (label, value) =>
 
 test('opens the menu even without live data and offers the reduced-motion feast controls', () => {
   render(<App />);
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('A Feast forthe Senses.');
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('The Palaceof Flavours');
   expect(screen.queryByText('Skip intro')).not.toBeInTheDocument();
   click('Open menu book');
   expect(screen.getByText('Request this menu')).toHaveAttribute('href', '/plan');
   click('Next page');
   expect(screen.getByRole('heading', { name: 'Corporate Dining' })).toBeVisible();
   click('The pavilions');
-  click('Lift lid 1');
+  click('Reveal Saffron rice');
   expect(screen.getByText('Culinary concept')).toBeVisible();
 });
 
@@ -73,11 +73,15 @@ test('shows only approved reviews and submits feedback', async () => {
 });
 
 function completeForm() {
+  if (screen.queryByLabelText('Event type')) {
+    click('Continue');
+    click('Continue');
+    click('Continue');
+  }
   fill('Number of guests', '50');
   fill('Start date', '2030-04-23');
   fill('Event location', 'Test venue');
-  click('Continue');
-  fill('Estimated budget (₹)', '10000');
+  fill(/Estimated budget/, '10000');
   click('Continue');
   fill('Full name', 'Test guest');
   fill('Email address', 'test@example.com');
@@ -128,6 +132,9 @@ test('validates the event, then retains a draft on a failed write', async () => 
   createCateringInquiry.mockRejectedValueOnce(new Error('Offline'));
   render(<App />);
   click('Continue');
+  click('Continue');
+  click('Continue');
+  click('Continue');
   expect(screen.getByText('Add the event location.')).toBeVisible();
   fireEvent.change(screen.getByLabelText(/Event location/), { target: { value: 'Test venue' } });
   fireEvent.change(screen.getByLabelText(/Start date/), { target: { value: '2030-04-23' } });
@@ -149,19 +156,22 @@ test('connects wedding choices, counter requests and the WhatsApp summary to the
   render(<App />);
   click('Mehendi');
   fireEvent.click(screen.getByRole('link', { name: 'Plan your Mehendi' }));
-  fill('Number of guests', '200');
-  fill('Start date', '2031-11-11');
-  fill('Event location', 'Jaipur');
+  click('Continue');
+  click('Modern illuminated');
   click('Continue');
   expect(screen.getByRole('button', { name: 'Mehendi' })).toHaveAttribute('aria-pressed', 'true');
   click('Live counters');
   click('Jain food');
+  click('Continue');
+  fill('Number of guests', '200');
+  fill('Start date', '2031-11-11');
+  fill('Event location', 'Jaipur');
   fill('Estimated budget (₹)', '250000');
   fill('Additional requirements (optional)', 'Dinner after 7');
   click('Continue');
   const summary = within(screen.getByLabelText('Enquiry summary'));
   expect(decodeURIComponent(summary.getByRole('link').href)).toContain(
-    'Mehendi, Live counters, Jain food',
+    'Mehendi, Modern illuminated, Live counters, Jain food',
   );
   fill('Full name', 'Test');
   fill('Phone number', '0000000000');
@@ -169,7 +179,9 @@ test('connects wedding choices, counter requests and the WhatsApp summary to the
   click('Send Enquiry');
   expect(await screen.findByText('Enquiry received')).toBeVisible();
   const submitted = createCateringInquiry.mock.calls[0][0];
-  expect(submitted.requirements).toBe('Mehendi, Live counters, Jain food\nDinner after 7');
+  expect(submitted.requirements).toBe(
+    'Mehendi, Modern illuminated, Live counters, Jain food\nDinner after 7',
+  );
   expect(submitted).not.toHaveProperty('preferences');
 });
 test('filters live dishes across courses and opens the right package from /menu', () => {
@@ -221,7 +233,7 @@ test('a counter with published dishes reveals the correct course and price', () 
   );
   render(<App />);
   click('Final course');
-  click('Lift lid 1');
+  click('Reveal Dish B');
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Dish B');
   expect(screen.getByText(/Final course · Sample · ₹900/)).toBeVisible();
   click('Close Dish B');
@@ -232,11 +244,13 @@ test('visitors can remove a concept from a draft without sending an enquiry', ()
   window.history.replaceState(null, '', '/menu');
   render(<App />);
   fireEvent.click(screen.getByRole('link', { name: 'Ask about Saffron rice' }));
+  click('Continue');
+  click('Continue');
+  click('Ask about Saffron rice');
+  click('Continue');
   fill('Number of guests', '50');
   fill('Start date', '2030-04-23');
   fill('Event location', 'Test venue');
-  click('Continue');
-  click('Ask about Saffron rice');
   fill('Estimated budget (₹)', '14000');
   click('Continue');
   expect(screen.getByLabelText('Enquiry summary')).not.toHaveTextContent('Saffron rice');

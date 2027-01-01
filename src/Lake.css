@@ -1,0 +1,710 @@
+:root {
+  --wine: #491326;
+  --deep: #101d35;
+  --gold: #f5d39c;
+  --ivory: #fbf7ee;
+}
+.site .mast {
+  background: linear-gradient(#070f23d6, transparent);
+  border: 0;
+}
+.site .mast.solid,
+.site.inside .mast {
+  background: #0c1930f5;
+}
+.site .plan,
+.site .narrative .btn {
+  background: #fff1d6;
+  color: #1a2137;
+  border-radius: 32px;
+}
+.site .submenu > div {
+  background: #101d35;
+  width: 212px;
+}
+.site .quick .call {
+  display: none;
+}
+.site .tour {
+  --cx: 50%;
+  --cy: 50%;
+  height: 690svh;
+  background: #0a1329;
+}
+.site .still-tour {
+  height: 100svh;
+}
+.site .theatre {
+  background: #091329;
+  padding: 0;
+  justify-content: center;
+  align-items: start;
+}
+.site .backcloth {
+  opacity: calc(1 - var(--depart) * 0.92);
+  transform: scale(calc(1 + var(--depart) * 0.7));
+  translate: var(--look, 0px);
+}
+.site .backcloth img {
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  transform: none;
+  object-fit: cover;
+  mask-image: none;
+  filter: saturate(0.82) brightness(0.87);
+}
+.site .haze {
+  background:
+    linear-gradient(180deg, #07132970, transparent 43%, #07132911 70%, #061027d9),
+    radial-gradient(ellipse at top, #060f2259, transparent 72%);
+}
+.site .theatre:before {
+  background: radial-gradient(ellipse, #81412a99, transparent 70%);
+}
+.site .frame-1 .theatre:before,
+.site .frame-7 .theatre:before {
+  background: radial-gradient(ellipse, #22564c, transparent 75%);
+}
+.site .sculpture {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+.site .sculpture .viewport {
+  mask-image: none;
+}
+.site .sculpture .alternate img {
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.56);
+  mask-image: linear-gradient(transparent, #000 40%, #000 70%, transparent);
+}
+.site .tour .platter {
+  top: 64%;
+  width: min(65svh, 62vw);
+  filter: drop-shadow(0 18px 10px #0a0611a8);
+}
+.site .tour .platter .spot {
+  opacity: 0;
+  inset: 20% auto 20% 12%;
+  width: 24%;
+  height: auto;
+}
+.site .tour .platter .spot1 {
+  left: 38%;
+}
+.site .tour .platter .spot2 {
+  left: 64%;
+}
+.site .tour .platter .spot:is(:hover, :focus-visible) {
+  opacity: 1;
+  background: none;
+  border: none;
+  backdrop-filter: none;
+  color: white;
+  filter: drop-shadow(0 1px 4px #000);
+}
+.site .platter.inspecting {
+  visibility: hidden;
+}
+.site .tour .narrative {
+  position: absolute;
+  top: 14svh;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+  pointer-events: none;
+  animation: none;
+  padding: 0 5vw;
+}
+.site .narrative :is(a, button, .station-tabs) {
+  pointer-events: auto;
+}
+.site .narrative .label {
+  color: #ffe8bc;
+  letter-spacing: 0.27em;
+}
+.site .tour .label i:last-child {
+  display: block;
+}
+.site .tour .narrative :is(h1, h2) {
+  font-size: min(7.4svh, 6vw);
+  margin: 1.5svh 0;
+  color: #fff9ec;
+}
+.site .frame-0 .narrative h1 {
+  font-size: min(12.6svh, 9vw);
+  line-height: 0.83;
+  margin: 2.1svh 0;
+  letter-spacing: -0.055em;
+  text-shadow: 0 4px 35px #0004;
+  transform: translateY(calc(var(--depart) * -15svh)) scale(calc(1 + var(--depart) * 0.3));
+  opacity: calc(1 - var(--depart) * 1.7);
+}
+.site .frame-0 h1 em {
+  color: #ffe1ae;
+}
+.site .frame-0 .narrative:not(.detail) p {
+  display: none;
+}
+.site .narrative .actions,
+.site .tour .station-tabs,
+.site .tour .narrative > .link {
+  position: absolute;
+  top: 73svh;
+  left: 50%;
+  transform: translateX(-50%);
+  justify-content: center;
+  width: max-content;
+  max-width: 90vw;
+  gap: 24px;
+}
+.site .narrative .btn {
+  min-height: 46px;
+}
+.site .tour .narrative > .link {
+  top: 76svh;
+}
+.site .tour .narrative p {
+  margin: 0 auto;
+  max-width: 560px;
+  font-size: clamp(14px, 1.15vw, 18px);
+  line-height: 1.45;
+  color: #fff4df;
+  text-shadow: 0 1px 8px black;
+}
+.site .tour:not(.frame-0) .narrative,
+.site .tour .detail {
+  top: 11svh;
+  text-shadow: 0 3px 21px #040715;
+}
+.site .tour .narrative:not(.detail) .station-tabs {
+  gap: 6px;
+  top: 78svh;
+}
+.site .tour .tour-nav {
+  left: 4vw;
+  right: 4vw;
+  bottom: 4svh;
+  pointer-events: none;
+}
+.site .tour-nav button,
+.site .tour-nav a {
+  pointer-events: auto;
+}
+.site .tour-nav :is(.timeline, .link, .restart),
+.site .tour:not(.still-tour) .tour-nav .arrows,
+.site .tour .cue:not(.pausing) {
+  display: none;
+}
+.site .tour .cue.pausing {
+  display: flex;
+  left: 5%;
+}
+.site .tour .vessels {
+  bottom: 15svh;
+  gap: 20px;
+}
+.site .vessels button {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #ffe1ae;
+  color: white;
+  padding: 5px 0;
+  text-shadow: 0 1px 4px #000;
+}
+.site .tour:has(.detail) .vessels {
+  display: none;
+}
+.site .tour-nav .timeline:focus-within {
+  display: flex;
+}
+.site .still-tour .timeline {
+  display: flex;
+}
+.site .still-tour .timeline span {
+  display: none;
+}
+.site .still-tour .tour-nav {
+  bottom: 1%;
+}
+.site .tour .filament {
+  height: 2px;
+  width: calc(var(--progress) * 100% / 7);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  background: #ffe2b1;
+  box-shadow: 0 0 9px #ffbf68;
+  z-index: 2;
+}
+.runway-led {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  height: 50%;
+  background: white;
+  box-shadow: 0 0 40px 7px #ffc354;
+  animation: pathlight 1.45s both;
+  transform-origin: bottom;
+}
+@keyframes pathlight {
+  0% {
+    transform: scaleY(0);
+  }
+  65% {
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-85%) scaleY(0.1);
+  }
+}
+@media (max-aspect-ratio: 1) {
+  .site .backcloth img {
+    width: 118%;
+    left: -9%;
+    object-fit: fill;
+  }
+  .site .tour .platter {
+    width: 90vw;
+    top: 62%;
+  }
+  .site .frame-0 .narrative {
+    top: 19svh;
+  }
+  .site .frame-0 .narrative h1 {
+    font-size: min(16vw, 10svh);
+    margin-top: 3svh;
+  }
+  .site .tour .narrative .label {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+  .site .tour .narrative :is(h2, h1):not(.frame-0 h1) {
+    font-size: min(11vw, 6svh);
+  }
+  .site .tour .narrative .actions {
+    gap: 14px;
+    top: 62svh;
+  }
+  .site .tour .narrative.detail .actions {
+    top: 72svh;
+  }
+  .site .tour .narrative p {
+    max-width: 90vw;
+    font-size: 13px;
+  }
+  .site .tour .vessels {
+    bottom: 22svh;
+  }
+  .site .tour .narrative:not(.detail) .station-tabs {
+    top: 71svh;
+  }
+  .site .tour .narrative > .link {
+    top: 70svh;
+  }
+  .site .still-tour .tour-nav {
+    bottom: 3%;
+  }
+  .site .tour .cue.pausing {
+    left: 40%;
+  }
+}
+@media (max-height: 620px) {
+  .site .tour .narrative {
+    top: 17svh !important;
+  }
+  .site .tour .narrative p {
+    display: none;
+  }
+  .site .tour .narrative .actions,
+  .site .tour .narrative > .link,
+  .site .tour .narrative:not(.detail) .station-tabs {
+    top: 67svh;
+  }
+  .site .tour .narrative .label {
+    display: none;
+  }
+}
+.site .tour .platter {
+  top: 60%;
+  width: min(60svh, 58vw);
+}
+.site .tour .play,
+.site .tour .narrative > .link,
+.site .tour .close-dish {
+  background: #0a142ce6;
+  border-radius: 35px;
+  padding: 0 18px 0 0;
+  border: 1px solid #ffe0ac80;
+  color: white;
+}
+.site .tour .narrative > .link,
+.site .tour .close-dish {
+  padding: 12px 18px;
+}
+.site .tour .narrative.detail .link {
+  color: white;
+  background: #0c1831;
+  padding: 9px 18px;
+}
+.site .tour:not(.frame-0) .theatre:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    #040817eb,
+    #081428a8 25%,
+    transparent 45%,
+    transparent 72%,
+    #040817ad
+  );
+}
+.site .tour :is(.narrative, .vessels, .tour-nav) {
+  z-index: 3;
+}
+.site .tour .narrative.detail .actions {
+  top: 77svh;
+}
+.site .tour .tour-nav .cue.pausing {
+  left: 12%;
+}
+.site .tour:not(.still-tour) .narrative .actions {
+  top: 74svh;
+}
+.site .frame-7 .narrative.detail .actions {
+  top: 78svh;
+}
+.site .ritual .viewport {
+  top: auto;
+  bottom: 7%;
+  right: -2%;
+  left: auto;
+  width: 62vw;
+  height: 78svh;
+  mask-image: radial-gradient(ellipse closest-side, black 67%, transparent);
+}
+.site .ritual-copy {
+  z-index: 2;
+}
+.site .ritual .ceremony {
+  width: 76%;
+}
+.site .ritual .ceremony img {
+  filter: brightness(0.8);
+}
+.site .ritual-tabs {
+  z-index: 2;
+}
+.site .invite {
+  background: #101d35;
+}
+.site .invite ol {
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0;
+  flex-wrap: wrap;
+}
+.site .invite li {
+  flex: auto;
+}
+.site .invite .form-grid > label:has(select) {
+  grid-column: 1/-1;
+}
+.site .occasion-photo img {
+  height: clamp(170px, 22vw, 295px);
+  object-fit: cover;
+}
+.site .preview-hall {
+  background-size: cover;
+  background-position: center;
+  border-radius: 46% 46% 0 0;
+  padding: 16px 0;
+}
+.site .preview-hall span {
+  background: #101d35;
+  padding: 6px 10px;
+}
+.site .invite .mood {
+  font-size: 14px;
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.site .invite .mood img {
+  aspect-ratio: 2.25;
+  border-radius: 4px;
+}
+.site .invite .mood[aria-pressed='true'] img {
+  outline: 3px solid #895e29;
+  outline-offset: 3px;
+}
+.site .invite .mood[aria-pressed='true'] {
+  font-weight: bold;
+}
+.site .invite .form-grid > p {
+  color: #422029;
+  font-size: 14px;
+  margin: 0;
+}
+.site .invite .summary {
+  text-align: center;
+  padding: 25px 12px;
+  background: #fbefda;
+}
+.summary h3 {
+  margin-bottom: 12px;
+}
+.site .walk {
+  height: 350svh;
+  margin-inline: -6vw;
+}
+.site .walk.manual {
+  height: auto;
+}
+.site .walk .exhibition {
+  height: 96svh;
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding-top: 12svh;
+}
+.site .walk .viewport {
+  height: 67svh;
+  mask-image: none;
+}
+.site .page-gallery,
+.site.page-gallery .gallery {
+  background: #101d35;
+  color: var(--ivory);
+}
+.site.page-gallery .gallery :is(.link, h1, p) {
+  color: var(--ivory);
+}
+.site.page-gallery .gallery :is(.label, em, button[aria-pressed='true']) {
+  color: var(--gold);
+}
+.site .lightbox {
+  max-width: 100vw;
+  width: 100vw;
+}
+.site .lightbox img {
+  height: 78svh;
+  object-fit: contain;
+}
+.site .gather-cover {
+  height: 70svh;
+  position: relative;
+  background: #101d35;
+  color: white;
+}
+.site .at-home .gather-cover {
+  background: #491326;
+}
+.gather-cover img {
+  height: 100%;
+  object-position: center 61%;
+  opacity: 0.72;
+  mask-image: linear-gradient(black, transparent 108%);
+}
+.gather-cover > div {
+  position: absolute;
+  left: 8%;
+  bottom: 10%;
+}
+.site .at-home .gather-cover > div {
+  text-align: right;
+  right: 8%;
+}
+.site .gather-cover h1 {
+  font-size: clamp(56px, 8vw, 145px);
+}
+.gather-cover .label {
+  color: var(--gold);
+  margin-bottom: 18px;
+}
+.gather .service-row[aria-pressed='true'] {
+  color: #895e29;
+}
+.gather h3,
+.craft h3 {
+  margin: 16px 0;
+}
+.craft > div:not(.label) {
+  display: flex;
+  gap: 4vw;
+  text-align: left;
+  margin: 48px auto;
+}
+.craft article {
+  flex: 1;
+}
+.craft article:nth-child(2) {
+  margin-top: 6vw;
+}
+.craft img {
+  aspect-ratio: 1.1;
+}
+.site .occasions {
+  background: #0b2634;
+}
+.site .scene-print {
+  border-radius: 0;
+  outline: none;
+}
+.site .origin {
+  background: #101d35;
+}
+.site .origin .cameo img {
+  border-radius: 0;
+  outline: none;
+}
+.site .contact {
+  background: #123b37;
+}
+.site .finale {
+  background: #101d35;
+}
+.site .menus {
+  background: #fcf7eb;
+}
+@media (max-aspect-ratio: 1) {
+  .site .tour .platter {
+    width: 88vw;
+    top: 61%;
+  }
+  .site .tour:not(.still-tour) .narrative:not(.detail) .actions {
+    top: 63svh;
+  }
+  .site .tour .narrative.detail .actions {
+    top: 69svh;
+  }
+  .site .ritual .viewport {
+    width: 104%;
+    height: 37svh;
+    top: 12%;
+    left: 0;
+  }
+  .site .ritual .ceremony {
+    width: 100%;
+  }
+  .site .walk .viewport {
+    height: 55svh;
+  }
+  .site .walk .actions {
+    gap: 8px;
+  }
+  .site .walk .actions .link {
+    font-size: 12px;
+  }
+  .site .walk .arrows {
+    gap: 5px;
+  }
+  .site .walk .circle {
+    width: 35px;
+    height: 35px;
+  }
+}
+@media (max-width: 760px) {
+  .craft > div:not(.label) {
+    display: grid;
+    gap: 28px;
+  }
+  .craft article:nth-child(2) {
+    margin-top: 0;
+  }
+  .site .invite .form-grid:has(.mood) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .site .invite .mood {
+    font-size: 12px;
+  }
+  .site .navigation .modal-inner {
+    gap: 1svh;
+    font-size: clamp(18px, 3.4svh, 34px);
+  }
+  .site .tour .narrative .actions {
+    max-width: 95vw;
+    gap: 9px;
+  }
+  .site .tour .play {
+    padding-right: 10px;
+  }
+}
+.site .quick a.call {
+  display: none !important;
+}
+.site .walk .exhibition {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 5svh;
+}
+.site .walk .exhibition .actions {
+  margin: 10px auto;
+}
+.site .invite form ol {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.site .invite form ol li {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.site .tour .narrative.detail .actions {
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .site .gather .section.split {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .site .tour .platter {
+    top: 58%;
+    width: min(86vw, 55svh);
+  }
+  .site .tour .narrative.detail .actions {
+    gap: 6px;
+    max-width: 99vw;
+  }
+  .site .tour .narrative.detail .actions :is(.link, button) {
+    padding: 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .site .invite form ol li {
+    font-size: 10px;
+  }
+  .site .invite form ol {
+    gap: 2px;
+  }
+  .site .walk .viewport {
+    height: 44svh;
+  }
+  .site .walk .exhibition {
+    height: 77svh;
+  }
+  .site .walk .exhibition .actions {
+    justify-content: center;
+  }
+  .site .site-mast .plan {
+    font-size: 12px;
+  }
+  .site .tour .vessels {
+    background: #07142bc9;
+    padding: 5px 12px;
+    border-radius: 30px;
+    gap: 12px;
+  }
+  .site .vessels button {
+    font-size: 12px;
+  }
+}

@@ -73,6 +73,14 @@ function today() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
+const moods = [
+  ['Royal Indian', 'occasion0', '#ffcf7c'],
+  ['Contemporary luxury', 'mood3', '#edd6b1'],
+  ['Traditional elegance', 'mood1', '#86e1ac'],
+  ['Minimal sophistication', 'occasion1', '#d9ecff'],
+  ['Modern illuminated', 'mood2', '#b9acdf'],
+  ['Floral celebration', 'mood0', '#ffb7b0'],
+];
 const ceremonies = ['Haldi', 'Mehendi', 'Sangeet', 'Wedding', 'Reception'];
 export function useBooking(menus) {
   const [form, setForm] = useState(() => {
@@ -219,12 +227,12 @@ export function useBooking(menus) {
       nextErrors.budget = 'Add an estimated budget.';
     }
 
-    if (step < 2) {
+    if (step < 4) {
       delete nextErrors.name;
       delete nextErrors.phone;
       delete nextErrors.email;
     }
-    if (step === 0) delete nextErrors.budget;
+    if (step < 3) return true;
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -232,7 +240,7 @@ export function useBooking(menus) {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (isSubmitting || !validateForm(step)) return;
-    if (step < 2) return go(step + 1);
+    if (step < 4) return go(step + 1);
 
     setIsSubmitting(true);
     setSubmitError('');
@@ -352,6 +360,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
   } = booking;
   const event = eventTypes.indexOf(form.eventType);
   const colors = ['#ffcc82', '#ffb997', '#ffadc4', '#a8ded4', '#d4ee9e', '#ffd87e', '#ffe6c8'];
+  const mood = moods.find(([name]) => form.preferences.includes(name));
   const live = form.preferences.includes('Live counters');
   const summary = [
     form.eventType,
@@ -412,12 +421,22 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
         <Heading>
           Design your <em>celebration.</em>
         </Heading>
-        <div className="preview-hall">
+        <div
+          className="preview-hall"
+          style={
+            mood
+              ? {
+                  backgroundImage:
+                    'linear-gradient(#08163148,#08163199),url(/art/' + mood[1] + '.webp)',
+                }
+              : undefined
+          }
+        >
           <Viewport
             type="plan"
             settings={{
               angle: event * 0.41 + Math.min(1, Number(form.guests) / 900) * 0.36 + step * 0.14,
-              color: colors[event],
+              color: mood?.[2] || colors[event],
               live: live || Boolean(activeMenu),
               corporate: event === 3,
               dessert: form.preferences.includes('Desserts'),
@@ -472,27 +491,75 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
         ) : (
           <form onSubmit={handleSubmit} noValidate>
             <ol>
-              {['Event', 'Menu', 'Contact'].map((t, i) => (
+              {['Occasion', 'Mood', 'Menu', 'Details', 'Review'].map((t, i) => (
                 <li key={t} aria-current={step === i ? 'step' : undefined}>
                   0{i + 1} · {t}
                 </li>
               ))}
             </ol>
             <fieldset key={step} disabled={isSubmitting}>
-              <legend>{['The occasion', 'Your preferences', 'Your details'][step]}</legend>
+              <legend>
+                {
+                  [
+                    'What are we celebrating?',
+                    'Choose an atmosphere',
+                    'Shape the menu',
+                    'When and where?',
+                    'Your invitation',
+                  ][step]
+                }
+              </legend>
               <div className="form-grid">
                 {step === 0 && (
                   <>
                     {field('eventType', 'Event type', 'select')}
-                    {field('guests', 'Number of guests', 'number', { min: 10, placeholder: '250' })}
-                    {field('startDate', 'Start date', 'date', { min: today() })}
-                    {field('endDate', 'End date (optional)', 'date', { min: form.startDate })}
-                    {field('location', 'Event location', 'text', {
-                      placeholder: 'Venue, area, city',
-                    })}
+                    <div className="wide occasion-photo">
+                      <img
+                        alt=""
+                        src={
+                          '/art/' +
+                          (event === 0
+                            ? 'occasion0'
+                            : event === 3
+                              ? 'occasion1'
+                              : event === 5
+                                ? 'story3'
+                                : 'occasion2') +
+                          '.webp'
+                        }
+                      />
+                    </div>
                   </>
                 )}
                 {step === 1 && (
+                  <>
+                    <p className="wide">
+                      Select an optional visual reference for the conversation. Décor and venue
+                      arrangements are subject to separate confirmation.
+                    </p>
+                    {moods.map(([title, id]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className="mood"
+                        aria-pressed={mood?.[0] === title}
+                        onClick={() => {
+                          const other = form.preferences.filter(
+                            (pref) => !moods.some((m) => m[0] === pref),
+                          );
+                          updateField(
+                            'preferences',
+                            mood?.[0] === title ? other : [...other, title],
+                          );
+                        }}
+                      >
+                        <img src={'/art/' + id + '.webp'} alt="" />
+                        {title}
+                      </button>
+                    ))}
+                  </>
+                )}
+                {step === 2 && (
                   <>
                     <label className="wide">
                       Menu package
@@ -518,11 +585,6 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                         Customise dishes · {selectedItemsText}
                       </button>
                     )}
-                    {field('budget', 'Estimated budget (₹)', 'number', {
-                      min: 1000,
-                      placeholder: '150000',
-                    })}
-                    {field('preferredTime', 'Service time (optional)', 'time')}
                     <div className="wide preferences">
                       <span>What would you like to discuss?</span>
                       {[
@@ -556,18 +618,35 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                         );
                       })}
                     </div>
+                  </>
+                )}
+                {step === 3 && (
+                  <>
+                    {' '}
+                    {field('guests', 'Number of guests', 'number', { min: 10, placeholder: '250' })}
+                    {field('startDate', 'Start date', 'date', { min: today() })}
+                    {field('endDate', 'End date (optional)', 'date', { min: form.startDate })}
+                    {field('location', 'Event location', 'text', {
+                      placeholder: 'Venue, area, city',
+                    })}
+                    {field('budget', 'Estimated budget (₹)', 'number', {
+                      min: 1000,
+                      placeholder: '150000',
+                    })}
+                    {field('preferredTime', 'Service time (optional)', 'time')}
                     {field('requirements', 'Additional requirements (optional)', 'textarea', {
                       placeholder: 'Preferred cuisines, ingredients to avoid, service notes…',
                       rows: 3,
                     })}
                   </>
                 )}
-                {step === 2 && (
+                {step === 4 && (
                   <>
                     {field('name', 'Full name', 'text', { autoComplete: 'name' })}
                     {field('phone', 'Phone number', 'tel', { autoComplete: 'tel' })}
                     {field('email', 'Email address', 'email', { autoComplete: 'email' })}
                     <aside className="wide summary" aria-label="Enquiry summary">
+                      <h3>{form.name ? form.name + '’s ' : 'Your '}celebration</h3>
                       <strong>
                         {form.eventType} · {form.guests} guests · {form.location}
                       </strong>
@@ -604,7 +683,7 @@ export function Invitation({ booking, menus, settings, phone, wa }) {
                 </button>
               )}
               <button className="btn dark" type="submit" disabled={isSubmitting}>
-                {step < 2 ? 'Continue' : isSubmitting ? 'Sending…' : 'Send Enquiry'}
+                {step < 4 ? 'Continue' : isSubmitting ? 'Sending…' : 'Send Enquiry'}
                 <ArrowRight size={18} />
               </button>
             </div>

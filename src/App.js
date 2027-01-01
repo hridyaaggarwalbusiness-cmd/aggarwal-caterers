@@ -9,6 +9,8 @@ import { Invitation, useBooking, DishDialog } from './Booking';
 import { ReviewSystem } from './Reviews';
 import { Label, WhatsApp, Brand, reduced } from './ui';
 import {
+  Gathering,
+  Craft,
   AboutPage,
   Occasions,
   Wedding,
@@ -28,6 +30,7 @@ import {
 import './App.css';
 import './Journey.css';
 import './Palace.css';
+import './Lake.css';
 
 const AdminApp = lazy(() => import('./AdminApp'));
 const paths = [...links, ...destinations];
@@ -163,6 +166,7 @@ function PublicSite() {
         <Occasions {...props} />
         <Wedding {...props} />
         <CounterGuide />
+        <Craft />
         <Process />
         {portfolio}
         {feedback}
@@ -176,6 +180,18 @@ function PublicSite() {
         <AboutPage {...props} />
         {feedback}
         <Process />
+      </>
+    ),
+    '/corporate': (
+      <>
+        <Gathering {...props} />
+        <Process /> {faq}
+      </>
+    ),
+    '/private': (
+      <>
+        <Gathering {...props} privateParty />
+        <Process /> {faq}
       </>
     ),
     '/services': (

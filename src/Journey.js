@@ -61,22 +61,42 @@ export const displays = [
     'Slow-cooked lentils with a final swirl of seasoning. Tell us about any ingredient restrictions.',
     2,
   ],
+  [
+    'Dahi papdi chaat',
+    'The final spoonful of chilled yoghurt meets the crunch of papdi. Ask how to time this for arriving guests.',
+    4,
+  ],
+  [
+    'Pista kulfi',
+    'Pistachio, rose and a slow melt. Mention any nut allergies before choosing a dessert.',
+    5,
+  ],
+  [
+    'Chole',
+    'Ginger and green chilli cut through the richness of chickpeas. Discuss heat levels and accompaniments.',
+    6,
+  ],
+  [
+    'Jalebi',
+    'Spirals with a crisp shell and a syrup centre. Ask about serving a warm finish alongside something cold.',
+    7,
+  ],
 ];
 const stations = [
   [
     'The live counter',
     'Choose a dish to discuss for live preparation. We’ll plan the timing around your gathering.',
-    [0, 1, 3],
+    [0, 4, 7],
   ],
   [
     'The main table',
     'Consider how the centrepiece, accompaniments and breads will reach guests together.',
-    [3, 0, 1],
+    [3, 6, 1],
   ],
   [
     'The final course',
     'Think about the pause before dessert and where guests will gather after the main meal.',
-    [2, 3, 0],
+    [2, 5, 7],
   ],
 ];
 export function choices(menus) {
@@ -158,6 +178,7 @@ export function Journey({ settings, menus, standalone = false }) {
       setPosition((n) => n + d);
     }
   };
+  const drag = useRef(null);
   const swipe = useSwipe(chapter === 7 ? stationMove : (d) => go(chapter + d));
   useEffect(() => {
     if (!playing) return;
@@ -201,6 +222,13 @@ export function Journey({ settings, menus, standalone = false }) {
       <div
         className="theatre"
         {...swipe}
+        onPointerDown={(e) => {
+          drag.current = e.pointerType === 'mouse' ? e.clientX : null;
+        }}
+        onPointerUp={(e) => {
+          if (ring && drag.current !== null && Math.abs(e.clientX - drag.current) > 55)
+            stationMove(Math.sign(drag.current - e.clientX));
+        }}
         onPointerMove={(e) => {
           if (chapter !== 0 || e.pointerType !== 'mouse' || reduced()) return;
           e.currentTarget.style.setProperty(
@@ -211,14 +239,10 @@ export function Journey({ settings, menus, standalone = false }) {
         onPointerLeave={(e) => e.currentTarget.style.setProperty('--look', '0px')}
       >
         <div className="backcloth">
-          <img
-            src="/art/palace.webp"
-            srcSet="/art/palace-sm.webp 1000w, /art/palace.webp 1672w"
-            alt=""
-            fetchPriority="high"
-          />
+          <img src="/art/lake.webp" alt="" fetchPriority="high" />
         </div>
         <div className="haze" />
+        <div className="filament" />
         <div className="sculpture">
           <Viewport
             type="tour"
@@ -270,14 +294,17 @@ export function Journey({ settings, menus, standalone = false }) {
             </div>
           )}
         </div>
-        <div className="narrative" key={chapter + '-' + (active?.[0] || name)}>
+        <div
+          className={'narrative' + (active ? ' detail' : '')}
+          key={chapter + '-' + (active?.[0] || name)}
+        >
           {chapter === 0 && !active ? (
             <>
               <Label>Vegetarian catering · {settings.serviceArea}</Label>
               <h1>
-                A Feast for
+                The Palace
                 <br />
-                <em>the Senses.</em>
+                <em>of Flavours</em>
               </h1>
               <p>
                 Indian wedding feasts, intimate gatherings and corporate dining, tailored to your
@@ -319,6 +346,14 @@ export function Journey({ settings, menus, standalone = false }) {
                   <a className="link" href="/menu">
                     View menus <ArrowRight size={17} />
                   </a>
+                  {ring && food.length > 1 && (
+                    <button
+                      className="close-dish"
+                      onClick={() => chooseDish((dish + 1) % Math.min(3, food.length))}
+                    >
+                      Next dish <ArrowRight size={16} />
+                    </button>
+                  )}
                   <button
                     className="close-dish"
                     onClick={() => {
@@ -350,15 +385,15 @@ export function Journey({ settings, menus, standalone = false }) {
           )}
         </div>
         {ring && (
-          <div className="vessels">
+          <div className="vessels" aria-label="Select a vessel">
             {food.slice(0, 3).map(([title], i) => (
               <button
                 key={i}
-                aria-label={current && dish === i ? 'Close ' + title : 'Lift lid ' + (i + 1)}
+                aria-label={current && dish === i ? 'Close ' + title : 'Reveal ' + title}
                 aria-pressed={dish === i}
                 onClick={() => chooseDish(i)}
               >
-                {dish === i ? 'Close lid' : 'Lift lid ' + (i + 1)}
+                {title}
               </button>
             ))}
             {food.length > 3 && <a href="/menu">All dishes ↗</a>}

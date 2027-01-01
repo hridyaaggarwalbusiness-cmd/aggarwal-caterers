@@ -34,9 +34,9 @@ Review the deployed Firebase rules against `firestore.rules` before publishing. 
 
 ## Exploring the public site
 
-The homepage links to `/about`, `/services`, `/weddings`, `/menu`, `/counters`, `/gallery`, `/plan` and `/contact`. These routes share a single set of Firestore subscriptions and a draft enquiry. Firebase Hosting serves the app for direct visits and refreshes.
+The homepage links to `/about`, `/services`, `/corporate`, `/private`, `/weddings`, `/menu`, `/counters`, `/gallery`, `/plan` and `/contact`. These routes share a single set of Firestore subscriptions and a draft enquiry. Firebase Hosting serves the app for direct visits and refreshes.
 
-- The opening runs once per browser session. Any key, a scroll or Skip intro dismisses it. Play Journey runs the seven chapters automatically and stops on user input. Arrows and the chapter timeline work independently of scrolling.
+- The opening runs once per browser session. Any key, a scroll or Skip intro dismisses it. Play Journey runs the food journey automatically and stops on user input. Arrows and the chapter timeline work independently of scrolling.
 - The menu uses the published package order, course headings and dish names. When a dish record includes a description or dietary tags, the catalogue displays those too. No fallback pricing is applied. A concept added to a plan becomes a request to discuss a dish.
-- Meal and counter preferences travel in the existing requirements field. WhatsApp opens a draft. The site never treats an enquiry as an event confirmation.
+- Atmosphere, meal and counter preferences travel in the existing requirements field. WhatsApp opens a draft. The site never treats an enquiry as an event confirmation.
 - The first platter is a transparent food illustration over a rendered marble stage. The scroll sequence, serving vessels, book, rotating gallery, lighting and venue use procedural Three.js geometry in `src/world.js` and `src/feast.js`. `src/Viewport.js` lazily loads the renderer, pauses offscreen views, releases distant scenes and adapts the rendering resolution. The gallery distinguishes generated illustrations from uploaded work.

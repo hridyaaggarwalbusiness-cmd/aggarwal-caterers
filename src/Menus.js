@@ -223,7 +223,7 @@ function Explore({ menus, booking, mode }) {
         text,
         id,
         null,
-        ['Rice', 'Mains', 'Sweets', 'Mains'][i],
+        ['Rice', 'Mains', 'Sweets', 'Mains', 'Chaat', 'Sweets', 'Mains', 'Sweets'][i],
       ]);
   const [category, setCategory] = useState('');
   const [diet, setDiet] = useState('');
