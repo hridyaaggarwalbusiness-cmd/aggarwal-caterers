@@ -242,28 +242,6 @@
   box-shadow: 0 0 9px #ffbf68;
   z-index: 2;
 }
-.runway-led {
-  position: absolute;
-  bottom: 0;
-  width: 4px;
-  height: 50%;
-  background: white;
-  box-shadow: 0 0 40px 7px #ffc354;
-  animation: pathlight 1.45s both;
-  transform-origin: bottom;
-}
-@keyframes pathlight {
-  0% {
-    transform: scaleY(0);
-  }
-  65% {
-    transform: scaleY(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-85%) scaleY(0.1);
-  }
-}
 @media (max-aspect-ratio: 1) {
   .site .backcloth img {
     width: 118%;

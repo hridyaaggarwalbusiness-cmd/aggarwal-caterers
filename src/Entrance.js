@@ -21,7 +21,7 @@ export const destinations = [
 export function Arrival({ skip }) {
   useEffect(() => {
     try {
-      sessionStorage.setItem('ac-palace', 'entered');
+      sessionStorage.setItem('ac-palace-v2', 'entered');
     } catch {}
     const timer = setTimeout(skip, 3500);
     window.addEventListener('keydown', skip);
@@ -48,7 +48,6 @@ export function Arrival({ skip }) {
         <div />
         <div />
       </div>
-      <div className="runway-led" />
       <div className="illuminate" />
       <div className="insignia">
         <Crest />

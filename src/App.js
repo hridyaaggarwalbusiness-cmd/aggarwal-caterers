@@ -44,7 +44,7 @@ function useCollection(subscribe) {
 function firstVisit() {
   try {
     return (
-      route() === '/' && !reduced() && !window.location.hash && !sessionStorage.getItem('ac-palace')
+      route() === '/' && !reduced() && !window.location.hash && !sessionStorage.getItem('ac-palace-v2')
     );
   } catch {
     return false;
