@@ -1,0 +1,423 @@
+.site .theatre .setshot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: -1;
+  mask-image: linear-gradient(#0006, #000 49%, #000 69%, #0007);
+}
+.flame {
+  opacity: calc(0.61 - max(var(--progress) - 3, 3 - var(--progress)) * 0.76);
+  transform: scale(calc(1 + var(--progress) * 0.1));
+}
+.setshot.stone {
+  opacity: calc(min(var(--progress), 5.48 - var(--progress)) * 1.3);
+  transform: scale(calc(1 + var(--progress) * 0.08));
+  filter: brightness(0.68);
+}
+.setshot.salon {
+  opacity: calc((var(--progress) - 5.14) * 2.1);
+  transform: scale(calc(1.09 + 0.065 * (var(--progress) - 6)));
+  translate: var(--pan) 0;
+  transition: translate 0.6s;
+}
+.reel {
+  position: relative;
+  --progress: 0;
+}
+.site .film {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100svh;
+  min-height: 510px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 7vw 10svh;
+  background: #25150a;
+}
+.site .service-still {
+  position: relative;
+}
+.site .film > img,
+.film:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -3;
+}
+.film:before {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(20deg, #150905ef, transparent 65%),
+    linear-gradient(90deg, #1809018a, transparent 70%);
+}
+.film-copy {
+  max-width: min(33em, 46vw);
+  text-shadow: 0 2px 15px #220d09;
+}
+.site .film-copy h2 {
+  font-size: clamp(48px, 6vw, 105px);
+  line-height: 0.98;
+  margin: 22px 0;
+}
+.site .film-copy p {
+  margin: 0 0 24px;
+  color: inherit;
+  line-height: 1.57;
+}
+.film-copy .arrows {
+  display: flex;
+  gap: 12px;
+}
+.tablescape {
+  transform-origin: 50% 44%;
+  transform: scale(calc(1 + var(--progress) * 0.44));
+  filter: brightness(calc(1.19 - var(--progress) * 0.22))
+    saturate(calc(0.8 + var(--progress) * 0.26));
+}
+.site .tasting .film {
+  background: radial-gradient(
+    ellipse at calc(60% + var(--progress) * 3%) 56%,
+    white 6%,
+    #fcf8ec 42%,
+    #e1d5bf
+  );
+  align-items: center;
+  padding-bottom: 0;
+  color: #41111d;
+}
+.tasting .film:before {
+  display: none;
+}
+.tasting .film-copy {
+  max-width: 32vw;
+  text-shadow: none;
+  z-index: 1;
+}
+.tasting .viewport {
+  position: absolute;
+  width: 70%;
+  right: -2%;
+  height: 95%;
+  top: 0;
+}
+.site .tasting .alternate img {
+  object-fit: contain;
+  width: 65%;
+  height: 65%;
+  margin: auto;
+}
+.taste-controls {
+  display: flex;
+  align-items: center;
+  gap: 2em;
+  margin-bottom: 24px;
+}
+.site .tasting .btn {
+  background: #511523;
+  color: white;
+}
+.site .ritual .ceremony {
+  width: 100%;
+  mask-image: linear-gradient(90deg, #0002, #000 68%);
+}
+.ritual-copy {
+  text-shadow: 0 2px 12px #100700;
+}
+.marigolds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.marigolds i {
+  position: absolute;
+  width: 14px;
+  height: 9px;
+  top: -3%;
+  background: linear-gradient(30deg, var(--light), #ffdc98);
+  border-radius: 95% 0 90% 20%;
+  animation: petalfall 10s linear infinite;
+}
+.marigolds i:nth-child(3n) {
+  filter: blur(3px);
+  width: 23px;
+  height: 16px;
+}
+@keyframes petalfall {
+  50% {
+    translate: -9vw 53svh;
+    transform: rotate(240deg) rotateX(160deg);
+  }
+  100% {
+    translate: 4vw 107svh;
+    transform: rotate(520deg) rotateX(310deg);
+  }
+}
+.site .menus {
+  background:
+    radial-gradient(ellipse at 73% 38%, #fff9e658, #fff1dbac 35%, #fcf6e9 67%),
+    var(--cloth) center/cover;
+}
+.site .finale {
+  display: grid;
+  place-items: center;
+  min-height: 92svh;
+  text-align: center;
+}
+.site .finale img {
+  mask-image: none;
+  filter: brightness(0.56);
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  animation: none;
+}
+.site .finale img + img {
+  opacity: 0;
+}
+.site .finale h2 {
+  max-width: 10em;
+  margin: 24px auto;
+}
+.site .finale .crest {
+  margin: auto;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site .finale img,
+    .site .service-still img {
+      animation: returnToLake linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 56%;
+    }
+    .site .finale img + img {
+      animation-name: leaveHall;
+    }
+  }
+}
+@keyframes returnToLake {
+  from {
+    transform: scale(1.7);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes leaveHall {
+  0% {
+    opacity: 1;
+    transform: scale(2);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@media (max-aspect-ratio: 1) {
+  .site .film {
+    padding: 0 6vw 7svh;
+  }
+  .site .film-copy,
+  .site .tasting .film-copy {
+    max-width: 100%;
+  }
+  .site .film-copy h2 {
+    font-size: clamp(38px, 10vw, 64px);
+    margin: 14px 0;
+  }
+  .site .film-copy p {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .film:before {
+    background: linear-gradient(0deg, #100704, #150905bc 33%, transparent 72%);
+  }
+  .site .tasting .film {
+    align-items: flex-end;
+    padding-bottom: 6svh;
+  }
+  .site .tasting .viewport {
+    width: 100%;
+    right: 0;
+    height: 49%;
+    top: 4%;
+  }
+  .taste-controls {
+    margin-bottom: 14px;
+  }
+  .site .ritual .ceremony {
+    height: 100%;
+    mask-image: linear-gradient(#000, #0007 51%, #0001 90%);
+  }
+}
+@media (max-height: 670px) {
+  .site .film {
+    height: auto;
+    min-height: 100svh;
+    padding-block: 76px 36px;
+  }
+  .site .film-copy h2 {
+    font-size: 38px;
+  }
+  .site .tasting .film-copy {
+    max-width: 49%;
+  }
+}
+@media (max-height: 670px) and (max-aspect-ratio: 1) {
+  .site .tasting .film {
+    padding-top: 265px;
+  }
+  .site .tasting .film-copy {
+    max-width: 100%;
+  }
+  .site .tasting .viewport {
+    height: 250px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marigolds {
+    display: none;
+  }
+  .setshot.salon {
+    transition: none;
+  }
+}
+.site .ritual:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(90deg, #110720ab, transparent 73%);
+}
+.site .tasting .alternate img {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  height: auto;
+}
+@media (max-aspect-ratio: 1) {
+  .site .ritual:after {
+    background: linear-gradient(0deg, #08091abd, transparent 65%);
+  }
+  .site .menus {
+    background:
+      linear-gradient(#fff9ef 0%, #fff3e3ee 35%, #fcf4e8a1 75%, #faf2dd),
+      var(--cloth) center/cover;
+  }
+  .site .finale img {
+    object-position: 33% center;
+  }
+}
+.site .kitchen .reflection {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: clamp(0, calc((0.39 - var(--progress)) * 5), 1);
+  pointer-events: none;
+  background: radial-gradient(#744728, #241306 75%);
+}
+.site .kitchen .reflection:not(.rendered) {
+  background: transparent;
+}
+
+/* A continuous crop instead of two overlapping exposures. */
+.scene-frames,
+.scene-window,
+.site .scene-window img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.kitchen .scene-frames {
+  z-index: -3;
+}
+.scene-window {
+  transform: translate3d(0, calc(var(--offset) * 100%), 0);
+  transition: transform 0.72s cubic-bezier(0.65, 0, 0.2, 1);
+}
+.site .scene-frames .scene-window img {
+  opacity: 1;
+  object-fit: cover;
+  filter: none;
+  transform: translate3d(0, calc(clamp(-1, var(--offset), 1) * -36%), 0) scale(1.05);
+  transition: transform 0.72s cubic-bezier(0.65, 0, 0.2, 1);
+  scale: calc(1.04 + clamp(-1, var(--progress, 0) - var(--frame), 1) * 0.034);
+}
+.site .scene-frames.fixed-frames :is(.scene-window, img) {
+  transition: none;
+  scale: 1;
+}
+.scene-frames .scene-window[aria-hidden='false'] {
+  z-index: 1;
+}
+.site .theatre:before {
+  transition: opacity 0.25s;
+}
+.site .tour .narrative {
+  animation: none;
+}
+.site .tour .theatre:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--depart);
+  background: linear-gradient(
+    #040817eb,
+    #081428a8 25%,
+    transparent 45%,
+    transparent 72%,
+    #040817ad
+  );
+}
+.site .tour .theatre:before {
+  background: radial-gradient(ellipse, #56351688, transparent 72%);
+}
+.site .tour .theatre .flame {
+  transform: scale(calc(1.05 + var(--progress) * 0.04));
+}
+.site .tour .narrative :is(h2, p, .label),
+.scene-caption {
+  animation: caption-in 0.42s ease-out both;
+}
+@keyframes caption-in {
+  from {
+    opacity: 0.1;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .scene-frames :is(.scene-window, img) {
+    transition: none;
+    scale: 1;
+  }
+  .site .tour .narrative :is(h2, p, .label),
+  .scene-caption {
+    animation: none;
+  }
+}
+
+.site .tour .theatre .salon {
+  scale: 1.065;
+}
+.site .tour .theatre .stone {
+  mask-image: linear-gradient(#0005, #000 60%, #000b);
+}
+.site .tour .theatre .flame {
+  mask-image: linear-gradient(#0003, #000 42%, #0008);
+}

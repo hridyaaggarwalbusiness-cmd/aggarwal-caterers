@@ -17,7 +17,6 @@ import {
   IndianRupee,
   Inbox,
   LayoutDashboard,
-  LockKeyhole,
   LogOut,
   Mail,
   MapPin,
@@ -38,6 +37,8 @@ import {
   Zap,
 } from 'lucide-react';
 import './AdminApp.css';
+import { Crest } from './ui';
+import { defaultSiteSettings } from './content';
 import {
   createOrder,
   createOrderFromInquiry,
@@ -80,16 +81,7 @@ const tabs = [
   { label: 'Main App', Icon: Settings },
 ];
 
-const emptySettings = {
-  businessPhone: '+91 99999 99999',
-  businessEmail: 'info@aggarwalcaterers.com',
-  serviceArea: 'Delhi NCR',
-  bookingStatus: 'Open',
-  responseWindow: '24 hours',
-  announcement: '',
-  googleRating: '',
-  googleReviewCount: '',
-};
+const emptySettings = defaultSiteSettings;
 
 const emptyMenuDraft = {
   name: '',
@@ -237,13 +229,11 @@ function LoginScreen({ onLogin, isLoading, error }) {
   };
 
   return (
-    <main className="admin-login">
+    <main className="admin-login" style={{ '--doors': 'url(/art/doors.webp)' }}>
       <section className="login-panel">
         <a className="login-home" href="/">← Back to website</a>
         <div>
-          <span className="login-badge">
-            <LockKeyhole size={22} aria-hidden="true" />
-          </span>
+          <Crest/>
           <p className="admin-kicker">Aggarwal Caterers</p>
           <h1>Admin Console</h1>
           <p style={{ marginTop: '8px' }}>
@@ -267,7 +257,7 @@ function LoginScreen({ onLogin, isLoading, error }) {
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Firebase Auth password"
+              placeholder="Your password"
               required
             />
           </label>
@@ -277,13 +267,6 @@ function LoginScreen({ onLogin, isLoading, error }) {
           </button>
           {error && <p className="admin-error">{error}</p>}
         </form>
-        <div className="setup-note">
-          <strong>First-time setup</strong>
-          <span>
-            Enable Firebase Email/Password Auth and create the admin user. Signed-in admins can
-            receive inquiries, update orders, manage menus, and manage website settings.
-          </span>
-        </div>
       </section>
     </main>
   );
@@ -591,7 +574,7 @@ function NewOrderOverlay({ draft, setDraft, onSave, onClose, isSaving }) {
                 <input
                   value={draft.customerPhone || ''}
                   onChange={(event) => setDraft((current) => ({ ...current, customerPhone: event.target.value }))}
-                  placeholder="+91 99999 99999"
+                  placeholder="Customer phone number"
                   required
                 />
               </label>
@@ -2297,7 +2280,7 @@ function AdminApp() {
                       <input
                         value={faqDraft.question}
                         onChange={(event) => setFaqDraft((current) => ({ ...current, question: event.target.value }))}
-                        placeholder="e.g. Do you cater outside Delhi NCR?"
+                        placeholder="e.g. Do you cater outside Rajasthan?"
                         required
                       />
                     </label>

@@ -1,0 +1,516 @@
+.tour {
+  height: 520svh;
+  background: #0d0d0f;
+  position: relative;
+  --progress: 0;
+  --depart: 0;
+  --cx: 71%;
+  --dim: min(61vw, 101svh);
+  --cy: 50%;
+}
+.still-tour {
+  height: 100svh;
+}
+.theatre {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 64px 6.4vw 70px;
+  background: #0c0b09;
+  color: #fff6e8;
+}
+.haze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+}
+.haze {
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      #0c0c0cf5 0%,
+      #0c0b09f2 19%,
+      #0f0d09c4 34%,
+      #15100929 54%,
+      transparent 77%
+    ),
+    linear-gradient(#07080aab 0%, transparent 30%, transparent 72%, #080706ef);
+}
+.theatre:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: var(--depart);
+  background: radial-gradient(ellipse at var(--cx) var(--cy), #723e1d77, transparent 47%);
+}
+.sculpture {
+  position: absolute;
+  width: var(--dim);
+  height: var(--dim);
+  top: var(--cy);
+  left: var(--cx);
+  transform: translate(-50%, -50%);
+}
+.viewport {
+  position: relative;
+  isolation: isolate;
+}
+.viewport canvas,
+.viewport .alternate,
+.sculpture .viewport {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.viewport canvas {
+  opacity: 0;
+  transition: opacity 0.55s;
+  touch-action: pan-y;
+}
+.rendered canvas {
+  opacity: 1;
+}
+.sculpture .viewport {
+  mask-image: radial-gradient(ellipse closest-side, black 89%, transparent 100%);
+}
+.frame-0 .sculpture .viewport {
+  mask-image: none;
+}
+.rendered .alternate,
+.frame-0 .alternate {
+  display: none;
+}
+.alternate {
+  display: grid !important;
+  place-items: center;
+  pointer-events: none;
+  z-index: -1;
+}
+.rendered .alternate,
+.frame-0 .alternate {
+  display: none !important;
+}
+.site .alternate img {
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.narrative {
+  position: relative;
+  max-width: 37vw;
+  animation: inscribe 0.65s var(--ease) both;
+  overflow-wrap: anywhere;
+}
+.narrative .label {
+  color: var(--gold);
+  font-size: clamp(10px, 0.78vw, 14px);
+  letter-spacing: 0.225em;
+  gap: 14px;
+}
+.narrative .label i:last-child {
+  display: none;
+}
+.narrative h1,
+.narrative h2 {
+  font-size: clamp(50px, 6.6vw, 140px);
+  color: var(--ivory);
+  line-height: 0.98;
+  letter-spacing: -0.044em;
+  font-weight: 500;
+  margin: 3svh 0;
+}
+.site .frame-0 h1 {
+  font-size: min(8.25vw, 14svh);
+  letter-spacing: -0.047em;
+  line-height: 0.94;
+  white-space: nowrap;
+  margin-left: -0.036em;
+}
+.narrative h1 em {
+  color: var(--gold);
+  font-weight: 500;
+}
+.narrative p {
+  font-size: clamp(16px, 1.24vw, 23px);
+  max-width: min(30vw, 26em);
+  color: #efe5d9;
+  line-height: 1.64;
+  margin: 0 0 4svh;
+  text-wrap: pretty;
+}
+.narrative .actions {
+  gap: clamp(18px, 2.1vw, 40px);
+}
+.narrative .btn,
+.site .plan {
+  background: linear-gradient(120deg, #f6daaa, #d9ae70);
+  color: #21160c;
+  box-shadow: none;
+  border-radius: 3px;
+}
+.site .play,
+.site .play span,
+.site .cue,
+.tour-nav,
+.timeline,
+.timeline > div,
+.close-dish,
+.vessels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.site .play {
+  font-size: 15px;
+  font-weight: 500;
+  color: #fdf5e9;
+}
+.play span {
+  border-radius: 50%;
+  border: 1px solid #ebcb8ba8;
+  width: 44px;
+  height: 44px;
+  color: var(--gold);
+  padding-left: 2px;
+  transition: 0.35s;
+}
+.play:hover span {
+  background: var(--gold);
+  color: black;
+}
+.tour .link {
+  color: var(--gold);
+}
+.tour-nav {
+  position: absolute;
+  bottom: 4.6svh;
+  left: 6.4vw;
+  right: 6.4vw;
+  justify-content: flex-start;
+  gap: 26px;
+}
+.timeline {
+  gap: 16px;
+  font-size: 13px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+.timeline > div {
+  gap: 0;
+}
+.timeline > div button {
+  height: 40px;
+  width: clamp(11px, 1.17vw, 30px);
+  position: relative;
+}
+.timeline > div button:before {
+  content: '';
+  background: #ffeac14f;
+  position: absolute;
+  inset: 49% 0 auto;
+  height: 1px;
+}
+.timeline > div button:is(:hover, [aria-current]):before {
+  background: #fedc97;
+  height: 3px;
+  top: 46%;
+}
+.timeline > span:last-child {
+  color: #e1d7ca;
+}
+.site .cue {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  letter-spacing: 0.19em;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #ffe6b7;
+  padding: 14px 0;
+  white-space: nowrap;
+}
+.cue svg {
+  animation: guide 2.5s infinite;
+}
+@keyframes guide {
+  50% {
+    transform: translateY(4px);
+  }
+}
+.tour-nav .arrows {
+  order: -1;
+}
+.site .tour-nav .circle {
+  width: 43px;
+  height: 43px;
+}
+.station-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 20svh;
+  overflow: auto;
+}
+.site .station-tabs button,
+.site .vessels button,
+.vessels a {
+  padding: 10px 15px;
+  border: 1px solid #e4c28773;
+  border-radius: 3px;
+  font-size: 14px;
+  background: #130e0bb8;
+}
+.site .station-tabs button[aria-pressed='true'],
+.site .vessels button[aria-pressed='true'] {
+  background: var(--gold);
+  color: #201105;
+}
+.vessels {
+  position: absolute;
+  left: var(--cx);
+  transform: translateX(-50%);
+  bottom: 14%;
+  white-space: nowrap;
+}
+.frame-7 .viewport canvas {
+  cursor: pointer;
+}
+@keyframes inscribe {
+  from {
+    clip-path: inset(0 0 100%);
+    opacity: 0.5;
+    transform: translateY(14px);
+  }
+  to {
+    clip-path: inset(-20%);
+  }
+}
+@media (max-width: 1100px) {
+  .theatre {
+    padding-inline: 5vw;
+  }
+  .narrative {
+    max-width: 42vw;
+  }
+  .narrative p {
+    max-width: 38vw;
+  }
+  .narrative .actions {
+    gap: 14px;
+  }
+  .site .play,
+  .site .narrative .btn {
+    font-size: 14px;
+  }
+  .site .narrative .btn {
+    padding: 0 17px;
+    min-height: 49px;
+  }
+  .timeline {
+    gap: 9px;
+  }
+  .tour-nav {
+    gap: 15px;
+    left: 5vw;
+  }
+  .narrative .label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+  }
+  .narrative .label i {
+    width: 26px;
+  }
+  .vessels {
+    gap: 6px;
+  }
+  .site .vessels button {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .tour-nav .arrows {
+    gap: 7px;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) and (orientation: portrait) {
+  .tour {
+    --cx: 50%;
+    --dim: min(110vw, 63svh);
+    --cy: 68%;
+    height: 460svh;
+  }
+  .tour.still-tour {
+    height: 100svh;
+  }
+  .theatre {
+    align-items: flex-start;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(84px, 11.7svh, 160px) 5vw 0;
+  }
+  .haze {
+    background: linear-gradient(
+      #0c0b09 0%,
+      #0c0b09 29%,
+      #0c0b09eb 34%,
+      #0c0a0980 45%,
+      transparent 65%,
+      #06040300 84%,
+      #060403
+    );
+  }
+  .narrative {
+    max-width: 100%;
+    width: 100%;
+  }
+  .narrative .label {
+    font-size: clamp(8px, 2.14vw, 12px);
+    letter-spacing: 0.18em;
+    gap: 10px;
+  }
+  .narrative .label i:last-child {
+    display: block;
+  }
+  .site .frame-0 h1 {
+    font-size: min(14vw, 7.78svh);
+    line-height: 0.9;
+    margin: 1.8svh 0;
+  }
+  .narrative h2,
+  .narrative h1 {
+    font-size: min(12vw, 6.25svh);
+    margin: 2svh 0;
+  }
+  .narrative p {
+    max-width: min(96%, 29em);
+    margin: 0 auto 2svh;
+    font-size: clamp(13px, 1.72svh, 18px);
+    line-height: 1.44;
+    text-wrap: balance;
+  }
+  .site .narrative .btn {
+    min-height: 43px;
+    font-size: 13px;
+    gap: 9px;
+    padding: 0 16px;
+  }
+  .site .play {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .play span {
+    width: 37px;
+    height: 37px;
+  }
+  .narrative .actions {
+    justify-content: center;
+    gap: 22px;
+  }
+  .vessels {
+    bottom: 13svh;
+  }
+  .tour-nav {
+    bottom: 2.6svh;
+    left: 5vw;
+    right: 5vw;
+    gap: 16px;
+  }
+  .site .cue {
+    display: none;
+  }
+  .site .tour-nav .circle {
+    width: 38px;
+    height: 38px;
+  }
+  .timeline {
+    font-size: 11px;
+  }
+  .tour-nav .link {
+    font-size: 11px;
+  }
+  .frame-7 .timeline {
+    display: none;
+  }
+  .station-tabs {
+    justify-content: center;
+  }
+  .site .station-tabs button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .tour .alternate img {
+    width: 67%;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .narrative p {
+    font-size: 13px;
+  }
+  .frame-0 .narrative:has(h1) p {
+    display: none;
+  }
+  .site .frame-0 h1 {
+    font-size: 8svh;
+    margin: 2svh 0 3svh;
+  }
+  .theatre {
+    padding-top: 76px;
+  }
+  .tour {
+    --cy: 67%;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .narrative p {
+    display: none;
+  }
+  .narrative h1,
+  .narrative h2 {
+    font-size: 10svh;
+  }
+  .site .frame-0 h1 {
+    font-size: 12svh;
+  }
+  .tour-nav {
+    bottom: 6px;
+  }
+  .site .cue {
+    display: none;
+  }
+  .tour {
+    --dim: 81svh;
+  }
+  .site .play,
+  .site .narrative .btn {
+    font-size: 12px;
+  }
+  .site .narrative .btn {
+    min-height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .site *,
+  .site *:before,
+  .site *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .site .leaf {
+    display: none;
+  }
+}

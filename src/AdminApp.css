@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
   --a-bg: #0D1117;
@@ -36,7 +35,7 @@ body {
   background: var(--a-bg);
   color: var(--a-text);
   min-height: 100vh;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
 }
 
 .admin-loading {
@@ -102,7 +101,7 @@ body {
 
 .login-panel h1,
 .admin-header h1 {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
   font-size: 1.7rem;
   font-weight: 600;
   color: var(--a-text);
@@ -172,7 +171,7 @@ body {
   border: 0;
   border-radius: 8px;
   color: #FFFFFF;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -1870,3 +1869,26 @@ body {
 .theme-light .admin-account a:hover {
   color: #D4AF37;
 }
+/* Shared hospitality palette. Operational states keep their semantic colours. */
+.admin-login, .admin-shell:not(.theme-light), .admin-loading {
+  --a-bg:#1e1014;
+  --a-panel:#2a191c;
+  --a-panel-2:#362125;
+  --a-border:#4e3336;
+  --a-border-light:#67464a;
+  --a-text:#fff7ea;
+  --a-text-2:#d3beb5;
+  --a-text-3:#bb9e93;
+  --a-gold:#e5bb77;
+  --a-blue:#b54f6c;
+  --a-blue-pale:#b54f6c22;
+}
+.admin-login{background:linear-gradient(#22040985,#220409c2),var(--doors) center/cover}
+.admin-login .login-panel{background:#320b12f5;border:1px solid var(--gold);border-radius:4px;outline:1px solid #cfac684c;outline-offset:-9px;padding:clamp(28px,5vw,45px);min-width:0}
+.login-panel h1,.admin-header h1{font:600 2.45rem/1.05 var(--display)}
+.login-panel .admin-kicker{margin:14px 0;color:var(--gold)}
+.admin-login button{color:var(--wine);background:var(--gold);border-radius:3px;min-height:44px}
+.admin-login input{min-width:0;border-radius:3px}
+.admin-sidebar{background:var(--deep);border-color:#57383a}
+.admin-shell.theme-light{--a-bg:#faf5eb;--a-panel:#fffdf9;--a-panel-2:#f6eddf;--a-blue:#892a44;--a-border:#e8ddca}
+@media(max-width:500px){.admin-login{padding:15px}}
